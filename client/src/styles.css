@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #f8f5eb;
+  --color-ink: #272822;
+  --color-rust: #b34320;
+  --color-sage: #52725d;
+  --font-serif: 'Newsreader Variable', Georgia, serif;
+  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+}
+
+body {
+  @apply bg-ivory text-ink font-sans;
+}
+
+::selection {
+  background: #f2c8ab;
+}

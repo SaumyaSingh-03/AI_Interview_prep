@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+*.pem
+*.key
+.npm/
+.vercel/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

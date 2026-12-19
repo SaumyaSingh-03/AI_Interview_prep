@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 450">
+  <defs>
+    <pattern id="line" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+      <path stroke="#292c26" stroke-width="2" d="M3 0v6"/>
+    </pattern>
+    <clipPath id="reply"><path d="M314 161c95 0 165 53 165 122 0 41-23 76-65 98l22 56-80-37c-101 18-207-31-207-117 0-68 72-122 165-122Z"/></clipPath>
+    <path id="question" d="M183 20c95 0 171 57 171 129S278 278 183 278l-45-4-87 40 24-65C35 226 12 191 12 149 12 77 88 20 183 20Z"/>
+  </defs>
+  <use href="#question" fill="#d65a2d"/>
+  <g clip-path="url(#reply)">
+    <path fill="#a6b29a" d="M0 0h500v450H0Z"/>
+    <use href="#question" fill="url(#line)"/>
+  </g>
+  <path fill="#f8f5eb" d="M111 168c-36 0-32-67 26-79l3 9c-21 9-28 21-29 32 31-4 32 38 0 38Zm60 0c-36 0-32-67 26-79l3 9c-21 9-28 21-29 32 31-4 32 38 0 38Z"/>
+  <g fill="#272822"><circle cx="300" cy="312" r="11"/><circle cx="340" cy="312" r="11"/><circle cx="380" cy="312" r="11"/></g>
+</svg>

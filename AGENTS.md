@@ -1,0 +1,32 @@
+# Rehearsal engineering instructions
+
+## Mandatory workflow before and during every feature or fix
+
+1. Read AGENTS.md, PROJECT_SPEC.md, BUILD_STATUS.md and relevant docs including docs/ARCHITECTURE.md.
+2. Inspect the current implementation and existing tests.
+3. Run git status --short --branch. Preserve unrelated changes and files.
+4. Identify affected modules, API contracts, data schemas and dependencies.
+5. Assess compatibility, security, privacy and cost risks.
+6. Establish a focused implementation plan.
+7. Make the smallest coherent change. Avoid rewrites, speculative folders and unrelated upgrades. Never remove functionality without explicit approval.
+8. Add or update tests, including a regression case for reproducible bugs where practical.
+9. Run existing regression tests and lint. Investigate and fix failures. Never weaken, remove, skip or mask checks to obtain a pass.
+10. Verify the production build and integrated behavior. From root, npm run check runs lint, both test suites and the client build. Also exercise relevant live paths.
+11. Update affected docs, BUILD_STATUS.md and CHANGELOG.md. Separate plans from shipped behavior.
+12. Report changes, commands, actual results, limitations and decisions in beginner-friendly language. Never fabricate verification.
+
+## Architecture and style
+
+- Work from this root. Use npm workspaces with one package-lock.json. Use JavaScript ES modules, descriptive names, small focused functions, two-space indentation and existing conventions. Upgrade only for a documented reason.
+- Follow docs/ARCHITECTURE.md. Keep one Express modular monolith. Separate transport, validation, business rules, persistence and provider adapters when needed. No circular dependencies, duplicated logic, microservices, Kubernetes or uncontrolled global state.
+- Keep React features local. Share genuinely reusable components, design tokens, API requests, auth handling and normalized errors. No hardcoded API hosts in components. Lazy-load substantial routes where useful. Use local, default-off flags only for experiments with a stable fallback. Test both states.
+- Preserve ivory, charcoal, burnt orange, muted sage, serif headings and sans-serif body. Prefer editorial layouts over repetitive cards. Avoid glass, excessive gradients and decoration. Check responsive layout, keyboard use, focus, status announcements and reduced motion.
+- Preserve /api/v1 contracts. Prefer additive changes. Document impact, deprecation and migration before breaking changes. Use compatible schema defaults, versioned idempotent transformations and documented backup and rollback. Preserve accounts, sessions, feedback and analytics. Never automatically reset databases or drop collections.
+
+## Security, cost and verification
+
+- Zero additional cost. Before integration verify current free eligibility, quotas, usage rights, regional limits, data policy and hard spending limits. No subscriptions, paid APIs, billing, automatic upgrades or paid fallback. Stop and request permission before any destructive or potentially billable operation. Maintain the zero-cost constraint.
+- Never expose or commit credentials. Only placeholders in examples. VITE_ values are public. Validate input, enforce user ownership on every protected operation, avoid sensitive logs and use safe error messages. CORS is not authorization.
+- Keep provider SDKs server-side behind one interface. Separate model configuration via environment, prompts, response schemas and versioned rubrics. Include an explicitly labeled mock and isolated test data. Test invalid responses and quota failure.
+- Grow unit, API integration, component and end-to-end coverage with features. Prioritize authentication, authorization, user isolation, creation, submission, evaluation, completion, resumption, progress math and error recovery.
+- Keep main stable. Use feature/ and fix/ branches, conventional commits and semantic versions (major breaking, minor additive, patch fixes). Tag only verified releases with permission. Never automatically push, merge, deploy or publish. Keep CI efficient and investigate failures.
