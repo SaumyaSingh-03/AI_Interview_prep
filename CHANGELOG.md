@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 3
+
+- Added a protected practice preview with labeled deterministic mock generation and structured coaching estimates. Questions expire and are scoped to the signed-in user.
+- Added a provider interface, optional local Ollama and llama.cpp adapters, versioned prompts and rubric, schema enforcement, timeouts, retries, usage controls and metadata-only tracking. Live inference remains unverified.
+- Added AI unit, isolated HTTP and React tests. No new dependencies, migrations or paid services.
+
 ### Phase 2
 
 - Restricted the development and test API listener to IPv4 loopback. Production still accepts requests on the host port. Added regression coverage, Git exclusions for database and test output, and a deployment checklist.

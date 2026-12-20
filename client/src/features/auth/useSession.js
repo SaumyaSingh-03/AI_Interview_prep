@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { request } from '../../shared/api.js'
 
 export function useSession() {
   const { pathname } = useLocation()
-  const [initiallyProtected] = useState(() => ['/profile', '/password'].includes(pathname))
+  const [initiallyProtected] = useState(() => ['/profile', '/password', '/ai'].includes(pathname))
   const [user, setUser] = useState(null)
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(true)
@@ -32,20 +32,25 @@ export function useSession() {
     setAttempt(value => value + 1)
   }
 
-  async function submit(path, body, method = 'POST') {
+  const authenticatedRequest = useCallback(async (path, options) => {
     try {
-      const result = await request(path, { body, method })
-      setUser(result?.user ?? null)
-      setNotice(path === '/auth/password' ? 'Password changed. Sign in with your new password.' : '')
+      return await request(path, options)
     } catch (error) {
       if (error.code === 'SESSION_INVALID') {
         setUser(null)
         setNotice(error.message)
-        return
+        return null
       }
       throw error
     }
+  }, [])
+
+  async function submit(path, body, method = 'POST') {
+    const result = await authenticatedRequest(path, { body, method })
+    if (result === null) return
+    setUser(result?.user ?? null)
+    setNotice(path === '/auth/password' ? 'Password changed. Sign in with your new password.' : '')
   }
 
-  return { user, loading, failed, retry, submit, notice }
+  return { user, loading, failed, retry, submit, notice, authenticatedRequest }
 }

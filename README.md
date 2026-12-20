@@ -1,6 +1,6 @@
 # Rehearsal
 
-Rehearsal is a personal interview preparation platform. The preview, account access, password changes and basic interview preferences are available. Interview generation and evaluation are future work.
+Rehearsal is a personal interview preparation platform. The preview, account access, password changes and basic interview preferences are available. An authenticated AI preview can generate individual practice questions and show structured coaching feedback. Full interview sessions remain future work.
 
 ## Run from the repository root
 
@@ -30,6 +30,12 @@ Run npm.cmd run check before handing off changes. Tests generate temporary keys 
 | npm run check | Run lint, tests and production build in order |
 
 Use npm.cmd in place of npm if PowerShell blocks npm.ps1.
+
+## Try Phase 3
+
+Sign in and save all five interview preferences. Open **AI preview** at /ai, choose a category and difficulty, and select **Generate question**. Enter a non-sensitive answer and select **Evaluate answer**. Try HR to see technical accuracy marked as not applicable. The default **Mock mode** uses scripted fixtures without calling a model. No AI setup or API key is needed. Questions expire after 15 minutes and answers are not saved.
+
+See [AI architecture and settings](docs/AI.md) for limits, optional local Ollama and llama.cpp support and test boundaries.
 
 ## How it fits together
 

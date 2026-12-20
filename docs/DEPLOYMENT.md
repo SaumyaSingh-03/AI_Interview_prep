@@ -30,6 +30,10 @@ If server/.env already exists, edit missing keys locally. For a missing secret g
 
 For startup failures check the database service, named database, credentials, network access, unique index permissions and port conflicts. Compare /api/v1/health and /api/v1/ready on ports 3000 and 5173. Check API_TARGET for proxy errors. A 403 on writes often means the actual origin differs from CLIENT_URL. For npm run preview -w client after a build, align CLIENT_URL with the preview origin before starting Express.
 
+## AI environment
+
+Keep AI_PROVIDER=mock for CI and any future hosted preview unless a separate provider review is completed. The existing server/.env works without edits. See [AI configuration](AI.md) for all eight server settings. Both real adapters connect to loopback on the backend host. A deployed backend cannot use a developer laptop's local daemon. No paid fallback is configured. Before running multiple instances, resolve the shared quota and short-lived question storage limitations.
+
 ## Testing and CI
 
 The existing public GitHub Actions workflow runs npm run check with npm ci, Node 22, standard Ubuntu, no paid runners, a ten-minute bound and cancellation of superseded runs. Private repositories skip hosted checks to avoid usage overages under [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions). Run checks locally in all cases.

@@ -1,3 +1,5 @@
+import { aiConfig } from '../modules/ai/config.js'
+
 export function readConfig(env) {
   const mode = env.NODE_ENV ?? 'development'
   if (!['development', 'production', 'test'].includes(mode)) throw Error('Invalid NODE_ENV')
@@ -24,6 +26,7 @@ export function readConfig(env) {
     throw Error('COOKIE_SECURE must be true in production and true or false locally.')
   }
   return {
+    ai: aiConfig(env),
     host: production ? '0.0.0.0' : '127.0.0.1',
     origin, port, ttl, uri: env.MONGODB_URI, secret: env.JWT_SECRET,
     cookieName: production ? '__Host-rehearsal' : 'rehearsal',

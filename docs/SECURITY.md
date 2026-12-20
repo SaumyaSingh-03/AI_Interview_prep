@@ -6,6 +6,10 @@ Registration and login set a host-only, HTTP-only SameSite=Lax cookie. The JWT a
 
 The API checks the JWT signature, issuer, audience, expiration and the user's stored sessionVersion. Logout increments the version and clears the requesting browser's cookie. Changing the password updates the bcrypt hash and increments the version atomically. Both operations invalidate all previous sessions for that account, including sessions on other devices. Single-device revocation is not supported.
 
+## AI preview
+
+Only authenticated accounts may generate or evaluate. Ownership is derived from the verified identity. Evaluation accepts an answer and a server-generated ID, never a supplied rubric. The server omits account IDs, email and name from prompts. Free text can still contain personal information. Avoid sensitive material. No application logging of model content or token credentials is allowed. The [AI design](AI.md) documents limits, untrusted output handling and remaining risks.
+
 ## Development and production
 
 - Development HTTP uses loopback only. Production requires an HTTPS client origin and a Secure cookie with the __Host- prefix. Keep VITE_API_ORIGIN empty with the same-origin proxy. Never expose secrets through frontend settings or logs.

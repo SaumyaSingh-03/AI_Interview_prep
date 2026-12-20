@@ -1,6 +1,6 @@
 # Rehearsal product specification
 
-Rehearsal helps a candidate practice for technical and HR interviews, learn from specific feedback and track progress over repeated attempts. It is a personal, zero-cost portfolio project. The foundation, accounts and initial preference editor are implemented. BUILD_STATUS.md distinguishes verified behavior from future requirements.
+Rehearsal helps a candidate practice for technical and HR interviews, learn from specific feedback and track progress over repeated attempts. It is a personal, zero-cost portfolio project. The foundation, accounts, preference editor and a protected AI preview are implemented. Full interviews and scoring history remain planned. BUILD_STATUS.md distinguishes verified behavior from future requirements.
 
 ## User journey and acceptance criteria
 

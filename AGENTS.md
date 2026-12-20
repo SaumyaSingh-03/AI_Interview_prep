@@ -31,6 +31,12 @@
 - Grow unit, API integration, component and end-to-end coverage with features. Prioritize authentication, authorization, user isolation, creation, submission, evaluation, completion, resumption, progress math and error recovery.
 - Keep main stable. Use feature/ and fix/ branches, conventional commits and semantic versions (major breaking, minor additive, patch fixes). Tag only verified releases with permission. Never automatically push, merge, deploy or publish. Keep CI efficient and investigate failures.
 
+## AI invariants
+
+- Read docs/AI.md before changing AI behavior. Keep preview routes behind the same session, CSRF, body and usage controls as today. Use the shared AI service for generation and evaluation. Keep reference points and criteria server-side.
+- Mock is the default and must stay visibly labeled. Test with injected responses and isolated databases only. No real model requests in tests or CI. Never silently switch providers. Review cost, eligibility, licensing and data processing before adding any external adapter.
+- Keep untrusted fields out of system messages, enforce strict input and output schemas, and version prompts and rubrics. Do not log submitted content. Never mix fixture scores into real progress.
+
 ## Account and persistence invariants
 
 - Preserve GET /api/v1/health and use /ready for database readiness. Inspect ports 3000 and 5173 before starting servers. Respect existing watchers. Close only processes started for the task.

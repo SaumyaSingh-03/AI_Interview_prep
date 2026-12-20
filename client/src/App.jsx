@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
 import { AudioLines } from 'lucide-react'
+import AIPreview from './features/ai/AIPreview.jsx'
 import AuthPage from './features/auth/AuthPage.jsx'
 import { useSession } from './features/auth/useSession.js'
 import Profile from './features/profile/Profile.jsx'
@@ -49,6 +50,7 @@ function Navigation({ session }) {
       {session.user ? (
         <>
           <Link to="/profile">Profile</Link>
+          <Link to="/ai">AI preview</Link>
           <button disabled={pending} onClick={logout} className="underline underline-offset-4">
             {pending ? 'Signing out…' : 'Sign out everywhere'}
           </button>
@@ -90,13 +92,16 @@ export function Shell() {
             <Route path="/login" element={auth(false)} />
             <Route path="/register" element={auth(true)} />
             <Route path="/profile" element={account(false)} />
+            <Route path="/ai" element={session.user
+              ? <AIPreview session={session} />
+              : <Navigate replace to="/login" />} />
             <Route path="/password" element={account(true)} />
             <Route path="*" element={<Navigate replace to="/" />} />
           </>
         )}
       </Routes>
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/25 py-5">
-        <p className="text-sm text-ink/75">Phase 02 &nbsp; / &nbsp; Accounts</p>
+        <p className="text-sm text-ink/75">Phase 03 &nbsp; / &nbsp; AI preview</p>
         <ConnectionStatus />
       </footer>
     </div>
