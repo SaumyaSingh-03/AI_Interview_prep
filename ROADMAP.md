@@ -1,8 +1,8 @@
 # Roadmap
 
-Phase 1 ends with the working client, health API and engineering baseline. Later work requires a new request. Suggested order follows dependencies.
+Phase 2 includes authentication, MongoDB and editable interview preferences. Later phases require a new request.
 
-1. Introduce persistence, authentication and ownership tests. Add editable onboarding.
+1. Refine guided onboarding and difficulty preferences in a later phase. Account and basic preference persistence are complete.
 2. Build technical and HR session generation with a labeled mock, validated question sets and saved settings.
 3. Add interactive answers, safe retries, resumption and completion.
 4. Add rubric-based evaluation, feedback and a verified free adapter with strict quota handling.

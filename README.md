@@ -1,17 +1,22 @@
 # Rehearsal
 
-A personal interview preparation platform in development. Phase 1 provides an editorial preview and a working API connection indicator. No account, MongoDB instance or AI key is needed.
+Rehearsal is a personal interview preparation platform. The preview, account access, password changes and basic interview preferences are available. Interview generation and evaluation are future work.
 
 ## Run from the repository root
 
-Use Node 22.13+ on the 22.x line and npm 10. In Windows PowerShell run
+Use Node 22.13+ on the 22.x line, npm 10 and a running local MongoDB service. The setup command creates an ignored server/.env only if missing and generates a private signing secret. No AI credentials are required. For a fresh checkout in Windows PowerShell run
 
 ```powershell
 npm.cmd ci
+node server/scripts/setup-env.js
 npm.cmd run dev
 ```
 
-After installation you only need the second command. Open http://localhost:5173 and look for **API connected**. Use the circular arrow to retry. Stop the development command with Ctrl+C.
+For subsequent starts use npm.cmd run dev from the root. If ports 5173 and 3000 are already serving this app, reuse them. Stop your own development command with Ctrl+C.
+
+Open http://localhost:5173 using the exact hostname. **API connected** indicates liveness. Check http://localhost:5173/api/v1/ready for MongoDB. Create an account with a 12+ character password, edit your name and preferences, reload and sign out everywhere. Open /profile while signed out to verify the redirect. Sign in again and change the password. The old password should fail.
+
+Run npm.cmd run check before handing off changes. Tests generate temporary keys and launch an isolated MongoDB process with a separate data directory. See [setup and troubleshooting](docs/DEPLOYMENT.md) for binary requirements and hosting limits.
 
 | Root command | Purpose |
 | --- | --- |
@@ -30,4 +35,4 @@ Use npm.cmd in place of npm if PowerShell blocks npm.ps1.
 
 The client handles what you see. Express handles HTTP requests. In development Vite forwards /api requests to Express, so the UI can use one relative path. The shared lockfile records dependency versions for both apps. The backend stays one app as new features are added.
 
-Read [current status](BUILD_STATUS.md), [product requirements](PROJECT_SPEC.md), [roadmap](ROADMAP.md), [engineering rules](AGENTS.md) and [changes](CHANGELOG.md). Technical references cover [architecture](docs/ARCHITECTURE.md), [HTTP](docs/API.md), [data](docs/DATABASE.md) and [environment and hosting](docs/DEPLOYMENT.md).
+Read [current status](BUILD_STATUS.md), [product requirements](PROJECT_SPEC.md), [roadmap](ROADMAP.md), [engineering rules](AGENTS.md) and [changes](CHANGELOG.md). Technical references cover [architecture](docs/ARCHITECTURE.md), [HTTP](docs/API.md), [security](docs/SECURITY.md), [data](docs/DATABASE.md) and [environment and hosting](docs/DEPLOYMENT.md).

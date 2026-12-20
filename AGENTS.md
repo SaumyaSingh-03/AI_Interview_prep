@@ -30,3 +30,11 @@
 - Keep provider SDKs server-side behind one interface. Separate model configuration via environment, prompts, response schemas and versioned rubrics. Include an explicitly labeled mock and isolated test data. Test invalid responses and quota failure.
 - Grow unit, API integration, component and end-to-end coverage with features. Prioritize authentication, authorization, user isolation, creation, submission, evaluation, completion, resumption, progress math and error recovery.
 - Keep main stable. Use feature/ and fix/ branches, conventional commits and semantic versions (major breaking, minor additive, patch fixes). Tag only verified releases with permission. Never automatically push, merge, deploy or publish. Keep CI efficient and investigate failures.
+
+## Account and persistence invariants
+
+- Preserve GET /api/v1/health and use /ready for database readiness. Inspect ports 3000 and 5173 before starting servers. Respect existing watchers. Close only processes started for the task.
+- Preserve server/.env. First-time local setup uses node server/scripts/setup-env.js. Never print real secrets. Test against isolatedMongo() only, never a configured application URI.
+- Keep session tokens in HTTP-only cookies. No Web Storage or JWT in response bodies. All write routes require the trusted Origin, X-Rehearsal header and strict JSON. Reuse the API security middleware and requireSession. Derive ownership from req.identity._id, never from form fields.
+- On account changes preserve the sessionVersion predicate and atomic invalidation. Use publicUser to serialize accounts. Keep password hashes and internal version fields private. Preserve the logout-everywhere behavior unless a documented migration explicitly changes it.
+- Recheck profile refresh, failure recovery, account isolation, CSRF, cookie flags, expired and revoked tokens. Confirm the production proxy and rate-limit client identity before any approved public deployment.

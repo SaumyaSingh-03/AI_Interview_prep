@@ -1,0 +1,16 @@
+# Phase 2 security boundaries
+
+## Session lifetime and sign-out
+
+Registration and login set a host-only, HTTP-only SameSite=Lax cookie. The JWT and cookie use the same fixed lifetime, two hours by default and at most one day via JWT_EXPIRES_IN. There is no sliding expiration or automatic renewal. The client checks /api/v1/auth/me on reload. Expired or revoked sessions require a new login. A tab can display previously loaded information until a protected request or refresh.
+
+The API checks the JWT signature, issuer, audience, expiration and the user's stored sessionVersion. Logout increments the version and clears the requesting browser's cookie. Changing the password updates the bcrypt hash and increments the version atomically. Both operations invalidate all previous sessions for that account, including sessions on other devices. Single-device revocation is not supported.
+
+## Development and production
+
+- Development HTTP uses loopback only. Production requires an HTTPS client origin and a Secure cookie with the __Host- prefix. Keep VITE_API_ORIGIN empty with the same-origin proxy. Never expose secrets through frontend settings or logs.
+- Account writes require an exact Origin match, X-Rehearsal header and JSON. Verify production forwarding of Origin, Cookie and Set-Cookie including removal on logout. Check no-store responses and reject requests from unapproved origins.
+- Registration, login and password changes share 15 attempts per IP per 15 minutes, including successes. Counters are process-local and reset on restart. Express does not currently trust forwarded addresses. A reverse proxy can make unrelated clients share a limit. Verify the actual proxy path and trusted hops before changing that policy. Never trust arbitrary client-supplied forwarding headers.
+- Keep real environment files, keys, database files, backups, logs and test reports outside Git. Check tracked and untracked paths before publishing. Use temporary isolated databases for automated checks.
+
+Production proxy, hosted database, recovery and CI verification remain open in the [deployment checklist](DEPLOYMENT.md).

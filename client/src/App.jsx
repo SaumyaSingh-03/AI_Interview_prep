@@ -1,35 +1,108 @@
+import { useState } from 'react'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
 import { AudioLines } from 'lucide-react'
+import AuthPage from './features/auth/AuthPage.jsx'
+import { useSession } from './features/auth/useSession.js'
+import Profile from './features/profile/Profile.jsx'
 import ConnectionStatus from './features/health/ConnectionStatus.jsx'
 
-export default function App() {
+function Preview() {
+  return (
+    <main className="grid flex-1 items-center gap-8 py-12 md:grid-cols-[1.2fr_1fr] md:py-20">
+      <section>
+        <p className="mb-7 flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-rust uppercase">
+          <span className="h-px w-9 bg-current" /> Interview preparation
+        </p>
+        <h1 className="font-serif text-[clamp(3.25rem,7.6vw,7.75rem)] leading-[0.98] tracking-[-0.05em]">
+          Find your<br /><em className="text-rust">interview voice.</em>
+        </h1>
+        <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/80">
+          A space to practice technical and HR interviews, get feedback, and see how your answers improve.
+        </p>
+      </section>
+      <img src="/conversation.svg" width="500" height="450" alt=""
+        className="mx-auto w-4/5 max-w-lg md:w-full" />
+    </main>
+  )
+}
+
+function Navigation({ session }) {
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  async function logout() {
+    setPending(true)
+    setError('')
+    try {
+      await session.submit('/auth/logout', {})
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setPending(false)
+    }
+  }
+  if (session.loading) return <p role="status">Checking session…</p>
+  if (session.failed) return (
+    <p role="alert">Session check failed. <button className="underline" onClick={session.retry}>Retry</button></p>
+  )
+  return (
+    <nav aria-label="Account" className="flex flex-wrap items-center gap-5 text-sm font-semibold">
+      {session.user ? (
+        <>
+          <Link to="/profile">Profile</Link>
+          <button disabled={pending} onClick={logout} className="underline underline-offset-4">
+            {pending ? 'Signing out…' : 'Sign out everywhere'}
+          </button>
+          {error && <span role="alert">{error}</span>}
+        </>
+      ) : (
+        <>
+          <Link to="/login">Sign in</Link>
+          <Link to="/register" className="primary">Create account</Link>
+        </>
+      )}
+    </nav>
+  )
+}
+
+export function Shell() {
+  const session = useSession()
+  const waiting = session.loading || session.failed
+  const account = security => session.user
+    ? <Profile session={session} security={security} />
+    : <Navigate replace to="/login" />
+  const auth = register => session.user
+    ? <Navigate replace to="/profile" />
+    : <AuthPage key={String(register)} register={register} session={session} />
+
   return (
     <div className="mx-auto flex min-h-svh max-w-[1480px] flex-col px-[6vw]">
-      <header className="flex items-center justify-between border-b border-ink/25 py-6 md:py-8">
-        <div className="flex items-center gap-2 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/25 py-6 md:py-8">
+        <Link to="/" className="flex items-center gap-2 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
           <AudioLines className="mb-1 text-rust" size={32} strokeWidth={2.5} />
           Rehearsal
-        </div>
-        <span className="text-xs font-semibold tracking-widest uppercase">Preview</span>
+        </Link>
+        <Navigation session={session} />
       </header>
-      <main className="grid flex-1 items-center gap-8 py-12 md:grid-cols-[1.2fr_1fr] md:py-20">
-        <section>
-          <p className="mb-7 flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-rust uppercase">
-            <span className="h-px w-9 bg-current" /> Interview preparation
-          </p>
-          <h1 className="font-serif text-[clamp(3.25rem,7.6vw,7.75rem)] leading-[0.98] tracking-[-0.05em]">
-            Find your<br /><em className="text-rust">interview voice.</em>
-          </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/80">
-            A space to practice technical and HR interviews, get feedback, and see how your answers improve.
-          </p>
-        </section>
-        <img src="/conversation.svg" width="500" height="450" alt=""
-          className="mx-auto w-4/5 max-w-lg md:w-full" />
-      </main>
+      <Routes>
+        <Route path="/" element={<Preview />} />
+        {waiting ? <Route path="*" element={<main className="flex-1" />} /> : (
+          <>
+            <Route path="/login" element={auth(false)} />
+            <Route path="/register" element={auth(true)} />
+            <Route path="/profile" element={account(false)} />
+            <Route path="/password" element={account(true)} />
+            <Route path="*" element={<Navigate replace to="/" />} />
+          </>
+        )}
+      </Routes>
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/25 py-5">
-        <p className="text-sm text-ink/75">Phase 01 &nbsp; / &nbsp; Foundation</p>
+        <p className="text-sm text-ink/75">Phase 02 &nbsp; / &nbsp; Accounts</p>
         <ConnectionStatus />
       </footer>
     </div>
   )
+}
+
+export default function App() {
+  return <BrowserRouter><Shell /></BrowserRouter>
 }
