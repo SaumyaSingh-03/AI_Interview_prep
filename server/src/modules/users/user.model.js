@@ -1,0 +1,30 @@
+import mongoose from 'mongoose'
+import { levels, types, fullName, email } from './user.validators.js'
+
+const userSchema = new mongoose.Schema({
+  fullName: { type: String, required: true, trim: true, validate: value => fullName.safeParse(value).success },
+  email: {
+    type: String, required: true, trim: true, lowercase: true, unique: true,
+    validate: value => email.safeParse(value).success,
+  },
+  passwordHash: { type: String, required: true, select: false, minlength: 60, maxlength: 60 },
+  sessionVersion: { type: Number, default: 0, min: 0, select: false },
+  targetRole: { type: String, trim: true, maxlength: 100, default: '' },
+  experienceLevel: { type: String, enum: [...levels, ''], default: '' },
+  technicalSkills: {
+    type: [{ type: String, trim: true, minlength: 1, maxlength: 50 }],
+    default: [], validate: items => items.length <= 20,
+  },
+  interviewType: { type: String, enum: [...types, ''], default: '' },
+  preparationGoals: { type: String, trim: true, maxlength: 500, default: '' },
+  onboardingComplete: { type: Boolean, default: false },
+}, { timestamps: true, bufferCommands: false, strict: 'throw' })
+
+export const User = mongoose.model('User', userSchema)
+
+export function publicUser(user) {
+  const { id, fullName, email, targetRole, experienceLevel, technicalSkills,
+    interviewType, preparationGoals, onboardingComplete, createdAt, updatedAt } = user
+  return { id, fullName, email, targetRole, experienceLevel, technicalSkills,
+    interviewType, preparationGoals, onboardingComplete, createdAt, updatedAt }
+}

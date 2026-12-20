@@ -12,5 +12,18 @@ coverage/
 .vercel/
 .DS_Store
 Thumbs.db
+
+# MongoDB data, dumps and local test output
+data/db/
+mongodb-data/
+dump/
+*.bson
+*.wt
+WiredTiger*
+mongod.lock
+test-results/
+playwright-report/
+.vitest/
+
 .vscode/
 .idea/

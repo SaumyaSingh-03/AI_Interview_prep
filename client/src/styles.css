@@ -16,3 +16,29 @@ body {
 ::selection {
   background: #f2c8ab;
 }
+
+@layer components {
+  .title {
+    @apply mb-6 font-serif text-5xl leading-tight tracking-tight lg:text-6xl;
+  }
+
+  .eyebrow {
+    @apply mb-3 text-xs font-bold uppercase tracking-[0.18em] text-rust;
+  }
+
+  .primary {
+    @apply inline-flex min-h-11 items-center gap-3 rounded-full bg-rust px-5 py-3 text-sm font-semibold text-white hover:bg-ink motion-safe:transition-colors;
+  }
+
+  .account-form :is(input, select) {
+    @apply min-h-12 w-full min-w-0 rounded-md border border-ink/45 bg-white/40 px-3 text-base font-normal text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-rust;
+  }
+
+  button {
+    @apply cursor-pointer disabled:cursor-wait disabled:opacity-70;
+  }
+}

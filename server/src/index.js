@@ -1,11 +1,40 @@
-import { app } from './app.js'
+import { once } from 'node:events'
+import { createApp } from './app.js'
+import { readConfig } from './config/env.js'
+import { connectDatabase, disconnectDatabase } from './config/database.js'
 
-const port = Number(process.env.PORT || 3000)
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error('PORT must be an integer from 1 to 65535')
+let server
+async function stop() {
+  if (server?.listening) {
+    const closed = once(server, 'close')
+    server.close()
+    await closed
+  }
+  await disconnectDatabase()
 }
 
-app.listen(port, (error) => {
-  if (error) throw error
-  console.log('Rehearsal API listening on port', port)
-})
+async function start() {
+  let config
+  try {
+    config = readConfig(process.env)
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+    return
+  }
+  try {
+    await connectDatabase(config.uri)
+    server = createApp(config).listen(config.port, config.host)
+    await once(server, 'listening')
+    console.log('Rehearsal API ready on port', config.port)
+    process.once('SIGINT', stop)
+    process.once('SIGTERM', stop)
+  } catch (error) {
+    console.error(error.code === 'EADDRINUSE' ? 'PORT is already in use. Check existing processes.' :
+      'Startup failed. Check MongoDB service, MONGODB_URI, network access, unique email index and PORT.')
+    process.exitCode = 1
+    await stop()
+  }
+}
+
+await start()
