@@ -1,6 +1,6 @@
 # Architecture
 
-## Phase 2 runtime
+## Phase 3 runtime
 
 ```mermaid
 flowchart LR
@@ -18,6 +18,11 @@ flowchart LR
   J --> L[User service]
   K --> L
   L --> M[Mongoose and MongoDB]
+  A --> N[AI preview]
+  N --> C
+  H --> O[Authenticated AI routes]
+  O --> P[AI service]
+  P --> Q[Mock or local inference]
 ```
 
 One npm workspace root owns the lockfile, lint and orchestration. The two packages can run independently. The browser loads the UI from Vite. With default settings it requests /api/v1/health on the same origin. Vite forwards that request to Express. A configured public API origin bypasses the proxy. Account routes use MongoDB. Liveness stays independent of database readiness.
@@ -48,4 +53,4 @@ Add a feature directory when a real workflow needs it. Keep feature-specific vie
 
 Within a server domain use routes and validators for input, controllers for HTTP translation, services for decisions and model or repository functions for database queries. Only call another domain through its exported service. Keep dependency flow one-way. Inject external adapters at application assembly so tests can substitute fakes.
 
-The future AI boundary exposes generateQuestions(settings) and evaluateAnswer(input) returning validated domain data. Inputs contain the minimum relevant context. Keep prompts, output schemas and rubric versions separate. Select an adapter and model via server environment settings. Adapters translate provider-specific requests, quotas, timeouts and errors. Start with a labeled deterministic mock. Add live adapters only after cost and privacy review. Never silently switch providers or mix mock results with real analytics.
+The [AI module](AI.md) exposes generateQuestions(settings) and evaluateAnswer(input) returning validated domain data. Inputs contain the minimum relevant context. Keep prompts, output schemas and rubric versions separate. Select an adapter and model via server environment settings. Adapters translate provider-specific requests, quotas, timeouts and errors. The labeled deterministic mock is the default. Local Ollama and llama.cpp are optional. Review cost and privacy before enabling additional providers. Never silently switch providers or mix mock results with real analytics.

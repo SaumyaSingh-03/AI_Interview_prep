@@ -1,11 +1,11 @@
 # Roadmap
 
-Phase 2 includes authentication, MongoDB and editable interview preferences. Later phases require a new request.
+Phase 3 adds a protected question and feedback preview to the account foundation. Later phases require a new request.
 
 1. Refine guided onboarding and difficulty preferences in a later phase. Account and basic preference persistence are complete.
-2. Build technical and HR session generation with a labeled mock, validated question sets and saved settings.
+2. Extend validated question generation to complete interview sessions and saved settings.
 3. Add interactive answers, safe retries, resumption and completion.
-4. Add rubric-based evaluation, feedback and a verified free adapter with strict quota handling.
+4. Validate live model quality, extend the coaching rubric to session summaries and review free provider quotas.
 5. Add history, focused topic practice, progress calculations and accessible Recharts views.
 6. Test complete journeys, accessibility, responsive layouts and recovery. Review hosting eligibility and deploy only with permission.
 

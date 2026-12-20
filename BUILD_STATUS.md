@@ -1,5 +1,19 @@
 # Build status
 
+## Phase 3 · AI provider infrastructure
+
+The signed-in preview supports technical, HR, behavioral and situational questions with structured feedback. Mock mode is enabled by default. Local Ollama and llama.cpp adapters use their documented REST interfaces. No AI credentials, live local model, paid hosting, database migration or new package was needed.
+
+### Verified locally
+
+- Before implementation npm run check passed lint, 6 frontend tests, 11 backend tests and the production build. Isolated Chrome verified authentication and profile persistence across refresh. Health and readiness returned 200 directly and through Vite, and anonymous /auth/me returned 401.
+- Phase 3 npm run check passed lint, 9 frontend tests, 25 backend tests and the Vite production build. Tests cover validation, ID ownership, privacy, CSRF, failure recovery, timeouts, budgets and mock labeling. Both provider transports used fake fetch only.
+- Chrome on isolated Vite, Express and MongoDB verified registration, saved preferences, refresh, technical and HR mock generation and evaluation, 360px horizontal fit, logout and login. The QA processes closed. The persistent development database was not used for automated testing.
+
+### Remaining work
+
+No live LLM output, model quality, external free tier or hosted deployment has been verified. Provider counters and private question keys are process-local. Mock scores must stay out of analytics. See [AI documentation](docs/AI.md). The Phase 2 open audit items below remain outstanding. No full interview session workflow was added. Stop after Phase 3.
+
 ## Phase 2 · 2026-12-20
 
 Implemented MongoDB persistence, account registration and login, protected account routes, session restoration, global logout, password change, editable profile and initial preference completion. The original preview and health response remain available. No interview or AI features were introduced.
@@ -33,4 +47,4 @@ See the [deployment checklist](docs/DEPLOYMENT.md) and [database checks](docs/DA
 
 Real Atlas credentials, remote CI and Vercel/Render HTTPS forwarding have not been exercised. CI depends on MongoDB binary availability. Proxy rate limits require review before hosting. Post-expiry detection happens on a protected request or reload. Browser session loss was simulated by clearing cookies and actual JWT expiry was tested at the API layer. Logout and password change sign out every device. No single-device session manager or automatic token renewal.
 
-See docs/DEPLOYMENT.md for setup and release checks. Stop after Phase 2.
+See docs/DEPLOYMENT.md for setup and release checks.

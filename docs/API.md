@@ -37,6 +37,22 @@ Preferences are nonempty trimmed values. targetRole is up to 100 characters, exp
 
 Errors use the envelope below. Codes include 400 INVALID_INPUT, 401 INVALID_LOGIN or SESSION_INVALID, 403 CSRF or WRONG_PASSWORD, 409 EMAIL_TAKEN, 413 TOO_LARGE, 415 JSON_REQUIRED, 429 RATE_LIMIT, 500 INTERNAL and 503 UNAVAILABLE. Registration, login and password change share 15 attempts per IP every 15 minutes including successes.
 
+## AI preview under /api/v1/ai
+
+All three routes require a current session. The write rules above also apply here. Every success returns 200 and includes mode (mock, ollama or llamacpp). All three share 12 requests per account per minute.
+
+| Route | Request | Response fields in addition to mode |
+| --- | --- | --- |
+| GET /mode | None | None |
+| POST /questions | category (technical, hr, behavioral or situational), difficulty (beginner, intermediate or advanced), optional integer count 1–5 default 1 | questions array of { id, text, category, difficulty, topic } |
+| POST /evaluate | questionId (UUID from generation), answer (trimmed 1–3000 characters) | feedback and rubricVersion (coaching-v1) |
+
+Generation uses completed profile preferences. Reference points and evaluation criteria stay on the server. Question IDs expire after 15 minutes, on eviction or on process restart. Foreign and unknown IDs return the same error. No interview records are created.
+
+Feedback contains overall, technicalAccuracy, relevance, clarity and completeness (integers 0–100 with technicalAccuracy null outside technical questions), strengths, improvements and suggestedStructure (arrays of strings), plus improvedAnswer (string). Overall is calculated by the server. Mock scores are illustrative.
+
+Errors use the standard envelope. Additional responses include 404 AI_EXPIRED, 422 PROFILE_REQUIRED or AI_BLOCKED, 429 AI_BUSY or AI_DAILY_LIMIT, 502 AI_INVALID_OUTPUT, 503 AI_CONFIG or AI_UNAVAILABLE and 504 AI_TIMEOUT. See [AI limits and versions](AI.md).
+
 ## Unmatched routes
 
 HTTP 404 with application/json. The error object has a machine-readable code and a display message, both strings.

@@ -1,6 +1,15 @@
 const origin = (import.meta.env.VITE_API_ORIGIN || '').replace(/\/$/, '')
 
 const messages = {
+  AI_BUSY: 'The preview is busy. Wait a minute before trying again.',
+  AI_DAILY_LIMIT: 'Daily preview limit reached. Try again tomorrow.',
+  AI_TIMEOUT: 'The model took too long. Try again.',
+  AI_INVALID_OUTPUT: 'The response failed validation. Please try again.',
+  AI_BLOCKED: 'This response was withheld. Try a different question.',
+  AI_UNAVAILABLE: 'The model is unavailable. Check the local model service.',
+  AI_CONFIG: 'The model needs configuration on the server.',
+  AI_EXPIRED: 'That question has expired. Generate a new question.',
+  PROFILE_REQUIRED: 'Save your interview preferences first.',
   INVALID_LOGIN: 'Incorrect email or password.',
   SESSION_INVALID: 'Your session ended. Please sign in again.',
   EMAIL_TAKEN: 'This email is already registered. Try signing in.',
@@ -12,7 +21,8 @@ const messages = {
 }
 
 export async function request(path, { method = 'GET', body, signal } = {}) {
-  const timeout = AbortSignal.timeout(path === '/health' ? 8000 : 15000)
+  const preview = path.startsWith('/ai/')
+  const timeout = AbortSignal.timeout(preview ? 190000 : path === '/health' ? 8000 : 15000)
   let response
   try {
     response = await fetch(origin + '/api/v1' + path, {
@@ -26,7 +36,7 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
   }
   if (response.status === 204 && ['/auth/logout', '/auth/password'].includes(path)) return
   const data = await response.json().catch(() => null)
-  if (!response.ok || !data || (path !== '/health' && !data.user)) {
+  if (!response.ok || !data || (preview ? !data.mode : path !== '/health' && !data.user)) {
     const code = data?.error?.code
     const error = Error(Object.hasOwn(messages, code) ? messages[code] : 'Request failed. Please try again.')
     error.code = code

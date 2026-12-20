@@ -6,6 +6,7 @@ import { databaseReady } from './config/database.js'
 import { handleError, HttpError } from './middleware/errors.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import { authRoutes } from './modules/auth/auth.routes.js'
+import { aiRoutes } from './modules/ai/ai.routes.js'
 import { userRouter } from './modules/users/user.routes.js'
 
 export function createApp(config) {
@@ -30,6 +31,7 @@ export function createApp(config) {
   const security = [secureRequest(config), express.json({ limit: '16kb' }), cookieParser()]
   api.use('/api/v1/auth', security, authRoutes())
   api.use('/api/v1/users', security, userRouter)
+  api.use('/api/v1/ai', security, aiRoutes(config?.ai))
   api.use((_req, res) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } })
   })
