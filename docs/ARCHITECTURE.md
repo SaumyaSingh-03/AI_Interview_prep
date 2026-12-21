@@ -1,6 +1,6 @@
 # Architecture
 
-## Phase 3 runtime
+## Phase 4 runtime
 
 ```mermaid
 flowchart LR
@@ -23,6 +23,16 @@ flowchart LR
   H --> O[Authenticated AI routes]
   O --> P[AI service]
   P --> Q[Mock or local inference]
+  A --> R[Lazy practice routes]
+  R --> C
+  H --> S[Protected interview router]
+  S --> T[Generation and answer services]
+  T --> P
+  T --> U[Session state and versioned writes]
+  U --> M
+  H --> V[Protected analytics]
+  V --> W[Owner projections and recovery]
+  W --> U
 ```
 
 One npm workspace root owns the lockfile, lint and orchestration. The two packages can run independently. The browser loads the UI from Vite. With default settings it requests /api/v1/health on the same origin. Vite forwards that request to Express. A configured public API origin bypasses the proxy. Account routes use MongoDB. Liveness stays independent of database readiness.
@@ -30,6 +40,12 @@ One npm workspace root owns the lockfile, lint and orchestration. The two packag
 - client/src/App.jsx composes the preview. features/health owns connection state and retry. shared/api.js owns the API prefix, HTTP failure handling and timeout. styles.css defines Tailwind 4 tokens through @theme. The Vite plugin compiles CSS. Fonts ship locally.
 - server/src/index.js validates the port and opens the listener. app.js assembles middleware and routes without opening a port on import. Tests can start the same app on an isolated port.
 - modules/health is a domain router with no business or persistence layer because liveness requires neither. Keep one backend process with internal module boundaries.
+
+## Practice and interview boundaries
+
+React loads the authenticated practice routes together and remounts them per account. They share the credentials-aware API client. Reads are cancellable and keyed to the current resource. Changing filters, returning to a page or reloading retrieves fresh data. No shared cache of private work. One analytics request supplies dashboard totals, trend, recommendations and recent interviews. Native progress elements, an SVG and text values avoid a chart dependency.
+
+Express creates one AI service for the preview and persistent flows. modules/interviews owns contracts, generation, answer processing, state transitions, storage and public views. modules/analytics consumes owner-filtered projections and calculates statistics and recommendations without writing totals to another collection. See [engine decisions and diagrams](INTERVIEWS.md).
 
 ## Listener and storage boundaries
 

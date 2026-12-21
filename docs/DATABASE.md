@@ -1,6 +1,6 @@
 # Database
 
-The API uses one Mongoose connection per process, a pool of up to ten connections, five-second selection and connection timeouts and a ten-second socket timeout. Startup awaits User.createIndexes() before listening. It does not drop indexes or reset records. Readiness reflects the driver connection state and can lag a network failure until the driver detects it.
+The API uses one Mongoose connection per process, a pool of up to ten connections, five-second selection and connection timeouts and a ten-second socket timeout. Startup awaits both User.createIndexes() and Session.createIndexes() before listening. It does not drop indexes or reset records. Readiness reflects the driver connection state and can lag a network failure until the driver detects it.
 
 ## users collection
 
@@ -14,10 +14,24 @@ The API uses one Mongoose connection per process, a pool of up to ten connection
 | targetRole, preparationGoals | Strings defaulting to empty, maximum 100 and 500 characters respectively. |
 | experienceLevel, interviewType | Empty until set. Allowed values in API.md. |
 | technicalSkills | Empty array by default. Up to 20 strings of at most 50 characters. |
+| preferredTopics | Optional defaults to [], up to five distinct 1–50 character strings at the API boundary. |
 | onboardingComplete | Boolean false until the complete preferences endpoint succeeds. |
 | createdAt, updatedAt | Mongoose timestamps. |
 
-One user document holds the small preference set. No joins, roles or separate session collection. Normal profile edits cannot set email, account ID, hash, version or completion directly. No Phase 1 data migration is required. Use a dedicated database. If conflicting email data prevents index creation, stop and investigate with a backup. Do not delete records to make startup pass.
+One user document holds the small preference set. Authentication needs no separate token collection. Normal profile edits cannot set email, account ID, hash, version or completion directly. No Phase 1 data migration is required. Use a dedicated database. If conflicting email data prevents index creation, stop and investigate with a backup. Do not delete records to make startup pass.
+
+## interviewsessions collection
+
+InterviewSession references users._id through owner. One bounded document covers an interview or single practice record. It stores a client request UUID, title, profile snapshot (role, experience, goals and skills), kind, category, topics, mode, difficulty, count, minutes, provider, model, prompt and rubric versions, status, optional generation job, lease and failure code, draft, nullable overall, timestamps and optional startedAt, deadline, expired and completedAt. updatedAt represents last saved activity.
+
+Questions store a generated UUID, text, category, topic, difficulty, private expected points and evaluation criteria. Answers inherit owner and session, reference the question UUID, and hold optional text, submission time, status, job, lease, safe failure code and validated feedback. Ordered arrays have a maximum of 15 positions. The answer ID check and Mongoose optimistic concurrency prevent duplicate positions. No transaction or replica set is required. See [lifecycle](INTERVIEWS.md).
+
+- Default _id lookup always includes owner at the service boundary.
+- Unique (owner, requestId) prevents replayed creation.
+- (owner, kind, updatedAt descending, _id descending) supports recent paginated history.
+- (owner, status, deadline) supports state and deadline checks. Search, score sorting and recovery of stale jobs can require further scans within an account.
+
+No data rewrite is required. Existing users receive the optional topic default. Rolling back the application should leave new documents and indexes in place. Do not remove records to resolve conflicts. Confirm backup and restore of sessions, embedded answers, owners and indexes as well as accounts before release.
 
 ## Outstanding persistence and recovery checks
 

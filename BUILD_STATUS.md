@@ -1,5 +1,30 @@
 # Build status
 
+## Phase 4 · Functional application · 2026-12-21
+
+Baseline on feature/interview-engine passed npm run check (9 client and 25 backend tests, lint and build). Isolated Chrome passed registration, preferences, refresh, AI preview, sign-out and sign-in. Direct and Vite health and readiness returned 200. Anonymous account access returned 401.
+
+- [x] A. Session storage and lifecycle
+- [x] B. Protected APIs and AI integration
+- [x] C. Onboarding, dashboard and setup
+- [x] D. Workspace and drafts
+- [x] E. Feedback, reports, history and practice
+- [x] F. Analytics and recommendations
+- [x] G. Regression, documentation and cleanup
+
+### Phase 4 verification
+
+- npm.cmd ls --depth=0 and npm.cmd ci --dry-run --offline --no-fund --no-audit passed. No dependency or lockfile changes. The dry run checks the installation plan only.
+- Final npm.cmd run check passed ESLint, 16 frontend tests, 38 backend tests and Vite production build. Isolated API coverage includes replay and concurrent submission, 15-question mixed generation and recovery, expiry, privacy, deletion, analytics and restarting the Express app and database connection against the same disposable MongoDB instance. Account, CSRF, revocation and AI preview checks still pass.
+- Automated Chrome journeys A–F passed with mock AI and isolated data. Registered and completed onboarding, finished five guided questions and checked analytics, logged in and finished a delayed-feedback interview across pause, refresh and draft recovery, practiced SQL, checked history, denied another account access, and retried a failed evaluation after reload without double counting. Direct and proxied health and readiness returned 200, anonymous auth/me returned 401.
+- Dashboard horizontal fit checked at 360, 390, 768, 1024 and 1440 pixels. Setup, workspace, report and analytics checked at 360, history at 390. Included a keyboard focus check and reduced-motion browser setting. A stale draft write after submission was fixed and retested with no conflict responses.
+- Final handover added an isolated HTTP regression for stale evaluation recovery through history. Two simultaneous retries yielded one success, one conflict and a single provider call. Corrected the singular streak and weekly activity labels seen in the Chrome review and checked them in the dashboard component test.
+- Git diff whitespace and targeted secret scans of source and generated JS passed. Real environment files remain ignored. Verification used temporary HTTP listeners and disposable databases. The original MongoDB Windows service was left alone.
+
+### Phase 4 boundaries
+
+See [engine rules](docs/INTERVIEWS.md). The AI preview remains temporary. Interview and practice records persist in MongoDB. Simulated scores are shown separately and excluded from live averages and performance-based recommendations. A full manual restart on the persistent database, comprehensive accessibility review, clean hosted CI, live inference, large-account performance and all earlier open deployment checks remain pending. Process-local counters reset on restart. Abrupt exits may lose unsaved edits. Timer deadlines run while paused. No deployment, live provider activation or Phase 5 work.
+
 ## Phase 3 · AI provider infrastructure
 
 The signed-in preview supports technical, HR, behavioral and situational questions with structured feedback. Mock mode is enabled by default. Local Ollama and llama.cpp adapters use their documented REST interfaces. No AI credentials, live local model, paid hosting, database migration or new package was needed.
@@ -12,7 +37,7 @@ The signed-in preview supports technical, HR, behavioral and situational questio
 
 ### Remaining work
 
-No live LLM output, model quality, external free tier or hosted deployment has been verified. Provider counters and private question keys are process-local. Mock scores must stay out of analytics. See [AI documentation](docs/AI.md). The Phase 2 open audit items below remain outstanding. No full interview session workflow was added. Stop after Phase 3.
+No live LLM output, model quality, external free tier or hosted deployment has been verified. Provider counters and private question keys are process-local. Mock scores must stay out of analytics. See [AI documentation](docs/AI.md). The Phase 2 open audit items below remain outstanding. The full session workflow was deferred to Phase 4.
 
 ## Phase 2 · 2026-12-20
 

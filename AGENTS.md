@@ -37,6 +37,13 @@
 - Mock is the default and must stay visibly labeled. Test with injected responses and isolated databases only. No real model requests in tests or CI. Never silently switch providers. Review cost, eligibility, licensing and data processing before adding any external adapter.
 - Keep untrusted fields out of system messages, enforce strict input and output schemas, and version prompts and rubrics. Do not log submitted content. Never mix fixture scores into real progress.
 
+## Interview and analytics invariants
+
+- Read docs/INTERVIEWS.md, docs/API.md and docs/DATABASE.md before changing sessions. Use owner-scoped queries and optimistic concurrency. No transaction requirement. Keep one request UUID per creation intent and one accepted answer per question. Never call a provider from a retryable database mutation.
+- Preserve drafts on pause, server deadlines through exit, and accepted answers before evaluation. Recover stale jobs without automatic inference. Never expose mock interview review before completion, even through list, retry or analytics routes.
+- Recompute totals server-side from eligible records. Keep provider and rubric groups separate and keep practice distinct. Never infer real ability from mock scores. Test stale claims, duplicate requests, expiry, deletion and cross-account denial.
+- Use isolatedMongo() and explicit mock AI for API and browser journeys. Never run automated checks against normal development data. Document the difference between an isolated app restart and the manual persistent database check.
+
 ## Account and persistence invariants
 
 - Preserve GET /api/v1/health and use /ready for database readiness. Inspect ports 3000 and 5173 before starting servers. Respect existing watchers. Close only processes started for the task.

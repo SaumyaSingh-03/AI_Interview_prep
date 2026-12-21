@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
 import { AudioLines } from 'lucide-react'
 import AIPreview from './features/ai/AIPreview.jsx'
@@ -6,6 +6,8 @@ import AuthPage from './features/auth/AuthPage.jsx'
 import { useSession } from './features/auth/useSession.js'
 import Profile from './features/profile/Profile.jsx'
 import ConnectionStatus from './features/health/ConnectionStatus.jsx'
+
+const PracticeApp = lazy(() => import('./features/interviews/PracticeApp.jsx'))
 
 function Preview() {
   return (
@@ -46,9 +48,14 @@ function Navigation({ session }) {
     <p role="alert">Session check failed. <button className="underline" onClick={session.retry}>Retry</button></p>
   )
   return (
-    <nav aria-label="Account" className="flex flex-wrap items-center gap-5 text-sm font-semibold">
+    <nav aria-label="Account" className="app-nav">
       {session.user ? (
         <>
+          <Link to="/dashboard">Dashboard</Link>
+          <Link to="/new">New interview</Link>
+          <Link to="/practice">Practice</Link>
+          <Link to="/history">History</Link>
+          <Link to="/analytics">Analytics</Link>
           <Link to="/profile">Profile</Link>
           <Link to="/ai">AI preview</Link>
           <button disabled={pending} onClick={logout} className="underline underline-offset-4">
@@ -73,7 +80,7 @@ export function Shell() {
     ? <Profile session={session} security={security} />
     : <Navigate replace to="/login" />
   const auth = register => session.user
-    ? <Navigate replace to="/profile" />
+    ? <Navigate replace to={session.user.onboardingComplete ? '/dashboard' : register ? '/onboarding' : '/profile'} />
     : <AuthPage key={String(register)} register={register} session={session} />
 
   return (
@@ -96,12 +103,16 @@ export function Shell() {
               ? <AIPreview session={session} />
               : <Navigate replace to="/login" />} />
             <Route path="/password" element={account(true)} />
-            <Route path="*" element={<Navigate replace to="/" />} />
+            <Route path="*" element={session.user
+              ? <Suspense fallback={<main role="status" className="py-16">Loading your workspace…</main>}>
+                  <PracticeApp key={session.user.id} session={session} />
+                </Suspense>
+              : <Navigate replace to="/login" />} />
           </>
         )}
       </Routes>
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/25 py-5">
-        <p className="text-sm text-ink/75">Phase 03 &nbsp; / &nbsp; AI preview</p>
+        <p className="text-sm text-ink/75">Rehearsal &nbsp; / &nbsp; Interview preparation</p>
         <ConnectionStatus />
       </footer>
     </div>

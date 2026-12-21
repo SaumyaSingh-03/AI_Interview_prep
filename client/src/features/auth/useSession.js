@@ -4,7 +4,7 @@ import { request } from '../../shared/api.js'
 
 export function useSession() {
   const { pathname } = useLocation()
-  const [initiallyProtected] = useState(() => ['/profile', '/password', '/ai'].includes(pathname))
+  const [initiallyProtected] = useState(() => !['/', '/login', '/register'].includes(pathname))
   const [user, setUser] = useState(null)
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(true)

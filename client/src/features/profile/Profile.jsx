@@ -54,6 +54,7 @@ export default function Profile({ session, security }) {
         <p className="eyebrow">Your account</p>
         <h1 className="title">{security ? 'Security' : 'Your profile'}</h1>
         <p className="mb-6 break-all text-ink/75">{user.email}</p>
+        <Link className="action block" to="/onboarding">Review interview preferences</Link>
         <Link className="text-rust underline underline-offset-4" to={security ? '/profile' : '/password'}>
           {security ? 'Back to profile' : 'Change password'}
         </Link>

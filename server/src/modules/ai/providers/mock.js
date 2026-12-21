@@ -24,12 +24,41 @@ const topics = {
   ],
 }
 
+const extra = {
+  hr: [
+    ['Adaptability', 'How do you approach an unfamiliar task?'],
+    ['Feedback', 'How do you ask for useful feedback?'],
+    ['Priorities', 'How do you decide which work to tackle first?'],
+    ['Accountability', 'How do you communicate a mistake?'],
+    ['Learning', 'How do you keep your knowledge current?'],
+    ['Motivation', 'What kind of work brings out your best?'],
+    ['Collaboration', 'What makes a handover successful?'],
+    ['Mentoring', 'How would you support someone learning a new skill?'],
+    ['Initiative', 'What process would you improve first on joining a team?'],
+    ['Quality', 'How do you define success for your work?'],
+  ],
+  behavioral: [
+    ['Feedback', 'Describe a time you gave difficult feedback.'],
+    ['Priorities', 'Tell me about balancing two urgent requests.'],
+    ['Learning', 'When did you learn a tool under time pressure?'],
+    ['Accountability', 'What did you change after missing a goal?'],
+    ['Mentoring', 'How did you help someone learn a new concept?'],
+    ['Quality', 'Describe a time you prevented a mistake.'],
+    ['Initiative', 'When did you identify work nobody had assigned?'],
+    ['Adaptability', 'Describe a project where requirements changed late.'],
+    ['Judgment', 'Describe a decision made with limited evidence.'],
+    ['Planning', 'How did you handle a dependency that was late?'],
+  ],
+}
+
 function generate(context) {
   const { targetRole, category, technicalSkills, difficulty, count, experienceLevel } = context
   const level = { beginner: 'Use a simple example.', intermediate: 'Explain a trade-off.',
     advanced: 'Address scale, failure modes and trade-offs.' }[difficulty]
   return Array.from({ length: count }, (_, i) => {
-    const skill = technicalSkills[i % technicalSkills.length]
+    const index = i + (context.offset ?? 0)
+    const selected = context.topics ?? technicalSkills
+    const skill = selected[index % selected.length]
     const technical = category === 'technical'
     const [topic, prompt] = technical ? [skill, [
       'What problem does ' + skill + ' solve?',
@@ -37,7 +66,17 @@ function generate(context) {
       'A feature using ' + skill + ' slows down. How would you diagnose it?',
       'When would you choose an alternative to ' + skill + '?',
       'How would you review a new implementation built with ' + skill + '?',
-    ][i]] : topics[category][i]
+      'How would you explain ' + skill + ' to a teammate?',
+      'How would you measure the impact of adopting ' + skill + '?',
+      'What failure modes would you monitor when using ' + skill + '?',
+      'How does ' + skill + ' affect maintainability?',
+      'How would you migrate an existing project to ' + skill + '?',
+      'What trade-offs arise when scaling a system using ' + skill + '?',
+      'What edge cases often get missed with ' + skill + '?',
+      'What assumptions about ' + skill + ' would you check before release?',
+      'How would you compare two approaches to the same task in ' + skill + '?',
+      'How would you simplify an overly complex use of ' + skill + '?',
+    ][index]] : [...topics[category], ...extra[category] ?? []][index]
     return {
       text: targetRole + ' (' + experienceLevel + '): ' + prompt + ' ' + level,
       category, difficulty, topic,

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { questionContract, feedbackContract } from './contracts.js'
 
-export const versions = { questions: 'questions-v1', evaluation: 'evaluation-v1',
+export const versions = { questions: 'questions-v2', evaluation: 'evaluation-v2',
   feedback: 'feedback-v1', rubric: 'coaching-v1' }
 
 const rules = [
@@ -21,6 +21,8 @@ const templates = {
 const rubric = 'Use integer scores 0–100. 0 means no evidence, 50 partial, 100 complete. ' +
   'Assess relevance to the question, clarity of explanation, coverage of expected points, ' +
   'and technical accuracy only for technical questions (otherwise null). ' +
+  'For HR and behavioral prompts consider structure under clarity and specificity under completeness. ' +
+  'Identify missing or incorrect concepts in improvements where relevant. ' +
   'Credit explicit uncertainty honestly. For incomplete answers only credit demonstrated evidence.'
 const feedback = 'Give evidence-based strengths, concrete improvements, a structure and an illustrative ' +
   'improved answer. Avoid invented personal achievements, guarantees or false certainty.'
@@ -39,6 +41,7 @@ function build(kind, instructions, data, schema) {
 export function questionPrompt(settings) {
   return build('questions', templates[settings.category] +
     ' Generate exactly count distinct questions tailored to the role, experience, goals and difficulty. ' +
+    'When supplied, prioritize topics, start at offset and avoid paraphrasing previous questions. ' +
     'Separate private expected points and evaluation criteria from question text.',
   settings, questionContract(settings))
 }

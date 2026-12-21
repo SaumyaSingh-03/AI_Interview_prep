@@ -1,4 +1,11 @@
-# Phase 2 security boundaries
+# Security boundaries
+
+## Interview records
+
+All interview, practice and analytics operations require a verified account. Session access always includes owner, and write operations including DELETE require Origin, the custom header and strict JSON. No user-supplied scores, identity, provider or deadlines. Responses use an allowlist. History and analytics exclude answer text. Mock mode withholds review until completion. AI output and answers render as text.
+
+The application saves interview drafts, answers, reference material and feedback in MongoDB without application-level field encryption. Limit database and backup access. Avoid sensitive text, including in search terms and topic URLs that may enter browser history. A confirmed deletion removes only the selected session and its embedded data. No automatic purge or backup erasure. Establish a retention policy and review proxy logging before hosting.
+
 
 ## Session lifetime and sign-out
 

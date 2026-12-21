@@ -1,4 +1,4 @@
-# AI preview architecture
+# AI architecture
 
 ## Boundary
 
@@ -16,7 +16,11 @@ flowchart LR
   Service --> Usage[Metadata only]
 ```
 
-Only one adapter is selected. The AI service has no Express or MongoDB dependency. Future features can call createAI(config).generateQuestions(settings) and evaluateAnswer({ question, answer }) using a shared service instance. The internal question includes private reference points and criteria. Only previewStore.save projects candidate-safe fields. Evaluate using the server-owned question. Never accept answer keys from a browser.
+Only one adapter is selected. The AI service has no Express or MongoDB dependency. Future features can call createAI(config).generateQuestions(settings) and evaluateAnswer({ question, answer }) using a shared service instance. The internal question includes private reference points and criteria. The preview store and interview views project candidate-safe fields. Evaluate using the server-owned question. Never accept answer keys from a browser.
+
+## Persistent practice
+
+The [interview engine](INTERVIEWS.md) reuses the same service and daily attempt budget. Its validated questions and private keys live in owner-scoped MongoDB records. A batch can include selected topics, offset and prior question text. The expanded mock bank supplies up to 15 distinct technical, HR or behavioral templates per category. Practice selects a template using the request UUID. Fixture scoring uses answer length and uncertainty cues. It cannot assess correctness.
 
 ## Server settings
 
@@ -45,18 +49,18 @@ For an authenticated local endpoint, the optional [llama.cpp server](https://git
 
 ## Prompt and rubric versions
 
-- questions-v1 selects technical (concepts, practical tasks, scenarios), HR (introductions, teamwork, communication, goals and leadership), behavioral (past examples and conflict resolution) or situational (hypothetical decisions). Inputs include role, level, selected skills, goals, category, difficulty and exact count. Each item requires text, category, difficulty, topic, expectedPoints and evaluationCriteria. UUIDs come from Node after validation.
-- evaluation-v1 uses question content, private points, criteria and the submitted answer. feedback-v1 requests specific strengths, improvements, suggested structure and an illustrative answer. These run together in one call.
+- questions-v2 adds optional topics, offset and previous questions and selects technical (concepts, practical tasks, scenarios), HR (introductions, teamwork, communication, goals and leadership), behavioral (past examples and conflict resolution) or situational (hypothetical decisions). Inputs include role, level, selected skills, goals, category, difficulty and exact count. Each item requires text, category, difficulty, topic, expectedPoints and evaluationCriteria. UUIDs come from Node after validation.
+- evaluation-v2 asks for missing or incorrect concepts and accounts for structure and specificity. It uses question content, private points, criteria and the submitted answer. feedback-v1 requests specific strengths, improvements, suggested structure and an illustrative answer. These run together in one call.
 - coaching-v1 uses 0 for absent evidence, 50 for partial evidence and 100 for complete evidence. The server computes the rounded arithmetic mean of integer component scores, excluding null HR/behavioral/situational technical accuracy. The model cannot supply the total. Scores are coaching estimates. Check technical claims independently.
 - The system message contains fixed instructions. Only the user message holds JSON-encoded input. No tools, file access, database handles or account credentials are supplied to the model. Candidate output is rendered as React text. Strict schemas and a limited sensitive-topic screen reduce risk but cannot ensure factual correctness, fairness or resistance to all prompt injection. Never enter sensitive details.
 
 ## Limits and failure handling
 
-Zod rejects extra or missing fields, type mismatches, invalid score ranges, wrong count/category/difficulty and duplicate question text after case, Unicode and punctuation normalization. This cannot detect all paraphrases. Limits include 16 KiB input HTTP bodies, 3000-character answers, five questions, 64 KiB provider envelopes and 32 KiB generated JSON. Questions and feedback are subject to additional field limits in contracts.js.
+Zod rejects extra or missing fields, type mismatches, invalid score ranges, wrong count/category/difficulty and duplicate question text after case, Unicode and punctuation normalization. This cannot detect all paraphrases. Limits include 16 KiB input HTTP bodies, 3000-character answers, five questions per provider call, 64 KiB provider envelopes and 32 KiB generated JSON. Questions and feedback are subject to additional field limits in contracts.js.
 
 The service aborts timed-out calls. Transient failures use exponential delay starting at 200 ms plus jitter. Retry-After takes precedence when longer. A requested delay above three seconds is returned to the caller without a further automatic retry. Invalid structured output gets at most one fresh attempt. Permanent configuration errors, blocked content and exhausted local quotas do not trigger retries. Provider errors are sanitized.
 
-The authenticated router permits 12 requests per account per minute across its routes. Daily limits are shared across accounts. The bounded map holds at most 500 private questions keyed by UUID and owner for up to 15 minutes of access. Expired entries are removed on subsequent writes. Oldest entries can be evicted earlier. Answer text and feedback are never cached or persisted by the application. Reloading loses the UI draft. Server restarts clear keys and counters. Before scaling, use shared atomic quota accounting and owner-scoped expiring storage or reviewed durable records. Local counters are not financial guarantees.
+The authenticated preview router permits 12 requests per account per minute across its routes. Daily limits are shared across accounts. The bounded map holds at most 500 private questions keyed by UUID and owner for up to 15 minutes of access. Expired entries are removed on subsequent writes. Oldest entries can be evicted earlier. The preview does not persist answers or feedback. Interview and practice sessions do. Reloading loses the UI draft. Server restarts clear keys and counters. Before scaling, use shared atomic quota accounting and owner-scoped expiring storage or reviewed durable records. Local counters are not financial guarantees.
 
 Each service call emits provider, configured model, operation, category, duration, outcome, retries, timestamp and any supplied token counts. Mock does not invent token counts. Tracking failures do not break completed requests. No raw prompts, responses, answers, cookies or keys belong in logs.
 

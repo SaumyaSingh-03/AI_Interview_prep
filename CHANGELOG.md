@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Phase 4
+
+- Added personalized onboarding, saved preferred topics, dashboard, interview setup, drafts, save and resume, optional deadlines and single-topic practice.
+- Added owner-scoped MongoDB sessions, bounded mixed generation, durable evaluation claims and targeted retries. Guided and delayed feedback use server-side visibility rules.
+- Added reports, searchable paginated history, confirmed deletion, UTC activity and provider-separated analytics with deterministic practice recommendations.
+- Extended prompts and mock question coverage. Added React, state, analytics and isolated API regression tests. No new dependencies or required environment changes.
+
 ### Phase 3
 
 - Added a protected practice preview with labeled deterministic mock generation and structured coaching estimates. Questions expire and are scoped to the signed-in user.

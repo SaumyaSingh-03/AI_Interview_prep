@@ -1,6 +1,6 @@
 # Rehearsal
 
-Rehearsal is a personal interview preparation platform. The preview, account access, password changes and basic interview preferences are available. An authenticated AI preview can generate individual practice questions and show structured coaching feedback. Full interview sessions remain future work.
+Rehearsal is a personal interview preparation platform. Create an account, set your preferences and practice a full interview or a single topic. Saved work, reports and progress are private to your account. The default mock provider uses scripted examples and cannot measure interview readiness.
 
 ## Run from the repository root
 
@@ -31,7 +31,17 @@ Run npm.cmd run check before handing off changes. Tests generate temporary keys 
 
 Use npm.cmd in place of npm if PowerShell blocks npm.ps1.
 
-## Try Phase 3
+## Try a saved interview
+
+1. Register and complete the four onboarding steps. Existing users can edit **Profile → Review interview preferences**.
+2. From **New interview**, select Technical, Guided practice, five questions and Untimed. Review setup, generate questions and begin. Submit an answer, read feedback and select **Next question**. Try confirming a skip.
+3. Type a draft, wait for **Draft saved**, then **Save and exit**. Reload, choose **Continue** and **Resume interview**. Finish the remaining positions, review completion and confirm. Expand individual questions in the report.
+4. Open **History**, search or filter by status, reopen the report or use **Try again**. Choose Mock interview to delay feedback until completion. Timers keep running while away. Only use Delete on disposable work you intend to permanently remove.
+5. Try **Practice** with SQL, submit one answer and open **Practice history**. Check **Analytics** for separate averages, UTC activity and topic counts. Sign out and back in to reopen saved records.
+
+Use non-sensitive sample answers. The application saves drafts, submissions and feedback in MongoDB. See [session rules](docs/INTERVIEWS.md) and [current limitations](BUILD_STATUS.md).
+
+## Try the separate AI preview
 
 Sign in and save all five interview preferences. Open **AI preview** at /ai, choose a category and difficulty, and select **Generate question**. Enter a non-sensitive answer and select **Evaluate answer**. Try HR to see technical accuracy marked as not applicable. The default **Mock mode** uses scripted fixtures without calling a model. No AI setup or API key is needed. Questions expire after 15 minutes and answers are not saved.
 

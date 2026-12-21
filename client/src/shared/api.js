@@ -1,6 +1,11 @@
 const origin = (import.meta.env.VITE_API_ORIGIN || '').replace(/\/$/, '')
 
 const messages = {
+  SESSION_CONFLICT: 'Your session changed. Reload to see the latest progress.',
+  PROVIDER_CHANGED: 'Restore the original provider settings to continue this session.',
+  BUSY: 'Please wait a minute before trying again.',
+  NOT_FOUND: 'This record is unavailable.',
+  TOO_LARGE: 'Shorten your answer and try again.',
   AI_BUSY: 'The preview is busy. Wait a minute before trying again.',
   AI_DAILY_LIMIT: 'Daily preview limit reached. Try again tomorrow.',
   AI_TIMEOUT: 'The model took too long. Try again.',
@@ -20,13 +25,17 @@ const messages = {
   UNAVAILABLE: 'The database is unavailable. Please try again shortly.',
 }
 
-export async function request(path, { method = 'GET', body, signal } = {}) {
+export async function request(path, { method = 'GET', body, signal, keepalive = false } = {}) {
   const preview = path.startsWith('/ai/')
-  const timeout = AbortSignal.timeout(preview ? 190000 : path === '/health' ? 8000 : 15000)
+  const engine = path.startsWith('/interviews') || path.startsWith('/analytics')
+  const generating = method === 'POST' && (['/interviews', '/interviews/practice'].includes(path) ||
+    path.endsWith('/regenerate'))
+  const evaluating = preview || (engine && /\/(submit|retry)$/.test(path))
+  const timeout = AbortSignal.timeout(generating ? 780000 : evaluating ? 190000 : path === '/health' ? 8000 : 15000)
   let response
   try {
     response = await fetch(origin + '/api/v1' + path, {
-      method, credentials: 'include',
+      method, keepalive, credentials: 'include',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       headers: body ? { 'Content-Type': 'application/json', 'X-Rehearsal': '1' } : {},
       body: JSON.stringify(body),
@@ -36,7 +45,7 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
   }
   if (response.status === 204 && ['/auth/logout', '/auth/password'].includes(path)) return
   const data = await response.json().catch(() => null)
-  if (!response.ok || !data || (preview ? !data.mode : path !== '/health' && !data.user)) {
+  if (!response.ok || !data || (!engine && (preview ? !data.mode : path !== '/health' && !data.user))) {
     const code = data?.error?.code
     const error = Error(Object.hasOwn(messages, code) ? messages[code] : 'Request failed. Please try again.')
     error.code = code
