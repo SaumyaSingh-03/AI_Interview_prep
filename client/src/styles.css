@@ -18,6 +18,70 @@ body {
 }
 
 @layer components {
+  .app-nav {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold;
+  }
+
+  .app-nav a, .app-nav button, .action {
+    @apply inline-flex min-h-11 items-center hover:underline underline-offset-4;
+  }
+
+  .action {
+    @apply font-semibold text-rust underline;
+  }
+
+  .workspace {
+    @apply mx-auto w-full min-w-0 max-w-6xl flex-1 py-10 md:py-16;
+    overflow-wrap: anywhere;
+  }
+
+  .split {
+    @apply grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] lg:gap-16;
+  }
+
+  .section-heading {
+    @apply mb-4 font-serif text-3xl tracking-tight;
+  }
+
+  .paper {
+    @apply min-w-0 rounded-md border border-ink/20 bg-white/60 p-5 sm:p-8;
+  }
+
+  .rule {
+    @apply border-t border-ink/20 py-5;
+  }
+
+  .muted {
+    @apply text-sm leading-relaxed text-ink/75;
+  }
+
+  .actions {
+    @apply flex flex-wrap items-center gap-x-5 gap-y-2;
+  }
+
+  .secondary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full border border-ink/40 px-4 py-2 text-sm font-semibold hover:border-rust hover:text-rust;
+  }
+
+  .workspace :is(select, input, textarea) {
+    @apply w-full min-w-0 rounded-md border border-ink/40 bg-white/70 p-3 text-base font-normal;
+  }
+
+  .workspace :is(fieldset, form, label) {
+    min-width: 0;
+  }
+
+  .workspace textarea {
+    @apply leading-relaxed;
+  }
+
+  .workspace progress {
+    @apply h-2 w-full overflow-hidden rounded-full accent-sage;
+  }
+
+  .workspace progress::-webkit-progress-bar { background: #e8e5dc; }
+  .workspace progress::-webkit-progress-value { background: var(--color-sage); }
+
   .title {
     @apply mb-6 font-serif text-5xl leading-tight tracking-tight lg:text-6xl;
   }

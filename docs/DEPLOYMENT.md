@@ -1,5 +1,13 @@
 # Local development and deployment boundaries
 
+## Phase 4 release checks
+
+Local development still uses the same environment and ports. The database user now needs index creation and normal read/write access to interviewsessions. No new service is required. See [engine](INTERVIEWS.md) for recovery behavior.
+
+Before hosting, verify SPA deep links such as /interviews/:id and /history, same-origin API routing, HTTPS cookie set/clear, CSRF headers, JSON DELETE forwarding and independent proxy rate limits. Verify request timeouts with up to four sequential generation batches, provider retries, cold starts and disconnections. Client ceilings are 780 seconds for generation and 190 seconds for evaluation. Hosting limits may be shorter. Reopen history after an interrupted response. Never retry every POST blindly.
+
+Confirm hosted AI availability, no-cost eligibility, hosted MongoDB persistence, index permissions, owner isolation, backups and recovery into a separate database. Verify hosted Actions separately. None of these release checks is established by local mock tests.
+
 ## Windows setup
 
 Install Node 22.13+ on the 22.x line and run a local MongoDB Community service bound to loopback. Check the expected ports before starting another copy.

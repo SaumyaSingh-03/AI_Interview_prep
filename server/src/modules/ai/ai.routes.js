@@ -9,9 +9,8 @@ import { createAI } from './service.js'
 import { previewStore } from './preview.js'
 import { versions } from './prompts.js'
 
-export function aiRoutes(config = aiConfig({})) {
+export function aiRoutes(config = aiConfig({}), service = createAI(config)) {
   const router = Router()
-  const service = createAI(config)
   const store = previewStore()
   const mode = config.provider
   router.use(requireSession)

@@ -9,14 +9,19 @@ import { authRoutes } from './modules/auth/auth.routes.js'
 import { aiRoutes } from './modules/ai/ai.routes.js'
 import { userRouter } from './modules/users/user.routes.js'
 
-export function createApp(config) {
+import { createAI } from './modules/ai/service.js'
+import { aiConfig } from './modules/ai/config.js'
+import { analyticsRouter } from './modules/analytics/analytics.routes.js'
+import { interviewRoutes } from './modules/interviews/interview.routes.js'
+
+export function createApp(config, ai = createAI(config?.ai ?? aiConfig({}))) {
   const api = express()
   api.locals.config = config
   api.disable('x-powered-by')
   api.use(helmet())
   api.use(cors({
     origin: config?.origin ?? false, credentials: true,
-    methods: ['GET', 'POST', 'PATCH'], allowedHeaders: ['Content-Type', 'X-Rehearsal'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'], allowedHeaders: ['Content-Type', 'X-Rehearsal'],
   }))
   api.use('/api/v1/health', healthRouter)
   api.use((_req, res, next) => {
@@ -31,7 +36,9 @@ export function createApp(config) {
   const security = [secureRequest(config), express.json({ limit: '16kb' }), cookieParser()]
   api.use('/api/v1/auth', security, authRoutes())
   api.use('/api/v1/users', security, userRouter)
-  api.use('/api/v1/ai', security, aiRoutes(config?.ai))
+  api.use('/api/v1/ai', security, aiRoutes(config?.ai, ai))
+  api.use('/api/v1/analytics', security, analyticsRouter)
+  api.use('/api/v1/interviews', security, interviewRoutes(ai, config?.ai))
   api.use((_req, res) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } })
   })

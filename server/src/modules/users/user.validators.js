@@ -7,6 +7,9 @@ export const levels = ['student', 'entry', 'mid', 'senior']
 export const types = ['technical', 'hr', 'both']
 const text = max => z.string().trim().min(1).max(max).regex(/^[^\p{Cc}]+$/u)
 const preferences = {
+  preferredTopics: z.array(text(50)).max(5)
+    .refine(items => new Set(items.map(s => s.toLowerCase())).size === items.length,
+      'Remove duplicate topics.').optional(),
   targetRole: text(100),
   experienceLevel: z.enum(levels),
   technicalSkills: z.array(text(50)).min(1).max(20)

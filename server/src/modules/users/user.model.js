@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema({
   sessionVersion: { type: Number, default: 0, min: 0, select: false },
   targetRole: { type: String, trim: true, maxlength: 100, default: '' },
   experienceLevel: { type: String, enum: [...levels, ''], default: '' },
+  preferredTopics: { type: [String], default: [], validate: items => items.length <= 5 },
   technicalSkills: {
     type: [{ type: String, trim: true, minlength: 1, maxlength: 50 }],
     default: [], validate: items => items.length <= 20,
@@ -23,8 +24,8 @@ const userSchema = new mongoose.Schema({
 export const User = mongoose.model('User', userSchema)
 
 export function publicUser(user) {
-  const { id, fullName, email, targetRole, experienceLevel, technicalSkills,
+  const { id, fullName, email, preferredTopics, targetRole, experienceLevel, technicalSkills,
     interviewType, preparationGoals, onboardingComplete, createdAt, updatedAt } = user
-  return { id, fullName, email, targetRole, experienceLevel, technicalSkills,
+  return { id, fullName, email, preferredTopics, targetRole, experienceLevel, technicalSkills,
     interviewType, preparationGoals, onboardingComplete, createdAt, updatedAt }
 }

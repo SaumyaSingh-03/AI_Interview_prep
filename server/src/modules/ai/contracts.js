@@ -8,6 +8,9 @@ export const selection = z.strictObject({
   category, difficulty, count: z.number().int().min(1).max(5).default(1),
 })
 export const settings = selection.extend({
+  offset: z.number().int().min(0).max(14).optional(),
+  topics: z.array(text(50)).min(1).max(5).optional(),
+  previous: z.array(text(600)).max(14).optional(),
   targetRole: text(100),
   experienceLevel: z.enum(['student', 'entry', 'mid', 'senior']),
   technicalSkills: z.array(text(50)).min(1).max(5),
