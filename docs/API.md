@@ -8,7 +8,7 @@ Public liveness check. No authentication, body, query parameters or required hea
 { "status": "ok", "service": "rehearsal-api" }
 ```
 
-Both fields are required strings with the literal values above. The client accepts additional fields. It shows API unavailable on a failed request, eight-second timeout, malformed JSON or contract mismatch. The refresh button retries. Success confirms Express reachability only.
+Both fields are required strings with the literal values above. The public footer no longer polls this endpoint. The session check surfaces connection failures and offers a retry. Success confirms Express reachability only.
 
 ## GET /api/v1/ready
 
@@ -36,6 +36,18 @@ Names accept 2–80 characters including letters, spaces, periods, hyphens and a
 Preferences are nonempty trimmed values. targetRole is up to 100 characters, experienceLevel is student, entry, mid or senior, technicalSkills contains 1–20 distinct strings of 1–50 characters, interviewType is technical, hr or both and preparationGoals is up to 500 characters. Optional preferredTopics accepts zero to five distinct trimmed strings of 1–50 characters. Omitting it preserves existing preferences.
 
 Errors use the envelope below. Codes include 400 INVALID_INPUT, 401 INVALID_LOGIN or SESSION_INVALID, 403 CSRF or WRONG_PASSWORD, 409 EMAIL_TAKEN, 413 TOO_LARGE, 415 JSON_REQUIRED, 429 RATE_LIMIT, 500 INTERNAL and 503 UNAVAILABLE. Registration, login and password change share 15 attempts per IP every 15 minutes including successes.
+
+## Profile additions under /api/v1/users
+
+User responses include weeklyGoal (default 10) and avatarRevision (nullable UUID). PATCH /profile accepts weeklyGoal as an integer from 1 through 100. Reward fields are read-only and rejected on writes. Avatar routes require the session cookie, accept no query keys and use the existing write checks. POST and DELETE share 10 writes per account per minute.
+
+| Method and path | Body | Response |
+| --- | --- | --- |
+| POST /avatar | Strict JSON with rgb, exactly 102400 standard base64 characters representing 160 × 160 RGB8, no padding. Only this route permits 101 KiB | 200 { user } with fresh revision |
+| GET /avatar/:revision | None | 200 image/png with no-store, or 404 for stale, missing or foreign revisions |
+| DELETE /avatar | {} | 200 { user } with null avatarRevision |
+
+Invalid input returns 400, oversized bodies 413, sign-in failures 401, CSRF failures 403 and throttling 429.
 
 ## AI preview under /api/v1/ai
 
@@ -83,6 +95,8 @@ List defaults to interview, page 1 (1–10000), ten per page, most recently upda
 ## GET /api/v1/analytics
 
 Authenticated, no parameters, 60 requests per minute per account. Returns 200 with completed, started, practice, attempted, skipped, completionRate (nullable percent), current, longest, activeDays, weeklyDays, week [{ day, count }], items (up to four recent interview summaries), optional unfinished summary, recommendations [{ topic, difficulty, reason }] and groups. Each group includes provider, rubricVersion, averageInterview, interviewCount, averagePractice, practiceCount, topics, strongest, weak and trend. Averages may be null. Topic arrays contain { topic, score, count }. Trend entries contain { date, score }. See [calculation and visibility rules](INTERVIEWS.md).
+
+GET /api/v1/analytics additionally returns rewards with xp, level, remaining (XP to next level), weekly (answer count since Monday UTC), goal and badges. Each badge contains name, description, progress, target and earned. See [rules](EXPERIENCE.md).
 
 ## Unmatched routes
 

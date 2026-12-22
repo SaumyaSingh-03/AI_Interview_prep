@@ -15,6 +15,12 @@ function mount(first, next) {
   return authenticatedRequest
 }
 
+test('loading a saved question leaves initial keyboard focus alone', async () => {
+  mount(item, item)
+  await screen.findByDisplayValue('recovered')
+  expect(document.activeElement).toBe(document.body)
+})
+
 test('resume restores a draft and submission advances to the next question', async () => {
   const request = mount({ ...item, status: 'paused' }, item)
   fireEvent.click(await screen.findByText('Resume interview'))

@@ -1,5 +1,9 @@
 # Security boundaries
 
+## Private profile photos
+
+The browser sends only cropped RGB bytes. The authenticated write path validates a single fixed raster shape, encodes a new PNG and updates by owner and session version. No original upload, external host, filesystem or user filename enters storage. Restrict database and backup access, and keep the avatar endpoint out of shared caches. Only the visual theme is saved in localStorage.
+
 ## Interview records
 
 All interview, practice and analytics operations require a verified account. Session access always includes owner, and write operations including DELETE require Origin, the custom header and strict JSON. No user-supplied scores, identity, provider or deadlines. Responses use an allowlist. History and analytics exclude answer text. Mock mode withholds review until completion. AI output and answers render as text.

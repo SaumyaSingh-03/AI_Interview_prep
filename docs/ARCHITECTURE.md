@@ -1,6 +1,8 @@
 # Architecture
 
-## Phase 4 runtime
+## Phase 5 runtime
+
+See [appearance, photos and rewards](EXPERIENCE.md). The application shell selects public, sidebar or focused layouts. The development preview is excluded from production routing. Analytics derives achievements using the existing owner projection. Account photo reads use a protected revision URL. The photo write route checks authentication before its dedicated body parser.
 
 ```mermaid
 flowchart LR
@@ -18,7 +20,7 @@ flowchart LR
   J --> L[User service]
   K --> L
   L --> M[Mongoose and MongoDB]
-  A --> N[AI preview]
+  A --> N[Development AI preview]
   N --> C
   H --> O[Authenticated AI routes]
   O --> P[AI service]
@@ -35,9 +37,9 @@ flowchart LR
   W --> U
 ```
 
-One npm workspace root owns the lockfile, lint and orchestration. The two packages can run independently. The browser loads the UI from Vite. With default settings it requests /api/v1/health on the same origin. Vite forwards that request to Express. A configured public API origin bypasses the proxy. Account routes use MongoDB. Liveness stays independent of database readiness.
+One npm workspace root owns the lockfile, lint and orchestration. The two packages can run independently. The browser loads the UI from Vite. With default settings it requests /api/v1/auth/me on the same origin. Vite forwards that request to Express. A configured public API origin bypasses the proxy. Account routes use MongoDB. Liveness stays independent of database readiness.
 
-- client/src/App.jsx composes the preview. features/health owns connection state and retry. shared/api.js owns the API prefix, HTTP failure handling and timeout. styles.css defines Tailwind 4 tokens through @theme. The Vite plugin compiles CSS. Fonts ship locally.
+- client/src/App.jsx composes public, focused and signed-in screens. The session hook owns account connection state and retry. The reusable health indicator is no longer mounted on the public site. shared/api.js owns the API prefix, HTTP failure handling and timeout. styles.css defines Tailwind 4 tokens through @theme. The Vite plugin compiles CSS. Fonts ship locally.
 - server/src/index.js validates the port and opens the listener. app.js assembles middleware and routes without opening a port on import. Tests can start the same app on an isolated port.
 - modules/health is a domain router with no business or persistence layer because liveness requires neither. Keep one backend process with internal module boundaries.
 
@@ -55,7 +57,7 @@ Development uses a persistent MongoDB service. Automated account tests use a dis
 
 ## Account boundaries
 
-React Router protects /profile and /password. The shell owns one useSession instance. Its initial /auth/me request resolves before protected content appears. The browser handles cookie transport. The request helper includes credentials, adds the write header and maps server errors to safe copy. Session invalidation clears account state on the next protected request. The default session lifetime is two hours from issue. Activity does not extend it. There is no polling, refresh token or persistent JavaScript storage.
+React Router protects /profile and /password. The shell owns one useSession instance. Its initial /auth/me request resolves before protected content appears. The browser handles cookie transport. The request helper includes credentials, adds the write header and maps server errors to safe copy. Session invalidation clears account state on the next protected request. The default session lifetime is two hours from issue. Activity does not extend it. There is no polling, refresh token or persistent JavaScript storage of authentication data. Only the visual theme is saved in localStorage.
 
 The startup module validates configuration, connects once, ensures indexes and starts Express. SIGINT and SIGTERM stop accepting requests and close Mongoose. The app factory supports separate HTTP listeners in tests. Helmet, credentialed CORS, no-store responses and write checks wrap the account routes. A process-local IP limiter covers registration, login and password changes. Controllers validate exact schemas before calling services.
 

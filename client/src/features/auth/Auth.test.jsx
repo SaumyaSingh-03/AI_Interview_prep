@@ -23,6 +23,7 @@ afterEach(() => {
 
 test('protected URL waits for restoration and shows the saved profile', async () => {
   setup('/profile', () => Response.json({ user }))
+  expect(document.activeElement).toBe(document.body)
   expect(screen.queryByText('Your profile')).toBeNull()
   await screen.findByDisplayValue(user.fullName)
 })

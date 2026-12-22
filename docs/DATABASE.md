@@ -15,6 +15,8 @@ The API uses one Mongoose connection per process, a pool of up to ten connection
 | experienceLevel, interviewType | Empty until set. Allowed values in API.md. |
 | technicalSkills | Empty array by default. Up to 20 strings of at most 50 characters. |
 | preferredTopics | Optional defaults to [], up to five distinct 1–50 character strings at the API boundary. |
+| weeklyGoal | Integer 1–100, default 10 answers per Monday–Sunday UTC week. |
+| avatar, avatarRevision | Optional private PNG Buffer excluded from ordinary queries and nullable UUID for the current owner's image. Replacing rotates the UUID. Removing clears both fields. |
 | onboardingComplete | Boolean false until the complete preferences endpoint succeeds. |
 | createdAt, updatedAt | Mongoose timestamps. |
 
@@ -32,6 +34,8 @@ Questions store a generated UUID, text, category, topic, difficulty, private exp
 - (owner, status, deadline) supports state and deadline checks. Search, score sorting and recovery of stale jobs can require further scans within an account.
 
 No data rewrite is required. Existing users receive the optional topic default. Rolling back the application should leave new documents and indexes in place. Do not remove records to resolve conflicts. Confirm backup and restore of sessions, embedded answers, owners and indexes as well as accounts before release.
+
+Phase 5 adds no collections or indexes. Old users work without a backfill. Include photo bytes in protected backup planning. Rewards derive from existing owner sessions and disappear as the underlying activity is deleted. No award ledger or score schema changes.
 
 ## Outstanding persistence and recovery checks
 

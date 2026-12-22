@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Report, { Review } from './Report.jsx'
-import { Pending, Provider, useResource } from './common.jsx'
+import { Artwork } from '../../shared/Brand.jsx'
+import { elapsed, Pending, Provider, useResource } from './common.jsx'
 
 function Countdown({ item, reload }) {
   const [seconds, setSeconds] = useState(null)
@@ -16,8 +17,11 @@ function Countdown({ item, reload }) {
     const timer = setInterval(tick, 1000)
     return () => clearInterval(timer)
   }, [item, reload])
-  return <span role="timer" className="font-semibold tabular-nums text-rust">{seconds == null ? '…' :
-    Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')} remaining</span>
+  const warn = seconds != null && seconds <= 60
+  return <span className={warn ? 'pill alt' : 'pill'}>
+    <span role="status">{warn && 'Last minute · '}</span>
+    <span role="timer" className="tabular-nums">{seconds == null ? '…' :
+    Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')} remaining</span></span>
 }
 
 function Editor({ item, request, run, busy }) {
@@ -33,6 +37,7 @@ function Editor({ item, request, run, busy }) {
     const value = latest.current
     queue.current = queue.current.catch(() => {}).then(async () => {
       if (value === saved.current) return
+      setMessage('Saving draft…')
       const result = await request('/interviews/' + item.id + '/draft', {
         method: 'PATCH', body: { questionId: question.id, answer: value }, keepalive: true,
       })
@@ -44,7 +49,11 @@ function Editor({ item, request, run, busy }) {
     return queue.current
   }, [item.id, question.id, request])
   useEffect(() => {
-    if (busy || text === saved.current) return
+    if (busy) return
+    if (text === saved.current) {
+      setMessage('')
+      return
+    }
     const timer = setTimeout(() => save().catch(() => setMessage('Draft not saved. Check your connection.')), 650)
     return () => clearTimeout(timer)
   }, [text, save, busy])
@@ -75,10 +84,10 @@ function Editor({ item, request, run, busy }) {
   }
 
   return <>
-    <div className="actions muted"><span>{question.topic}</span><span>{question.category}</span><span>{question.difficulty}</span></div>
-    <h2 className="my-6 font-serif text-3xl leading-tight sm:text-4xl">{question.text}</h2>
+    <div className="actions"><span className="pill">{question.topic}</span><span className="muted">{question.category} · {question.difficulty}</span></div>
+    <h2 className="question reveal">{question.text}</h2>
     <label className="grid gap-2 font-semibold">Your answer
-      <textarea rows={8} name="answer" maxLength={3000} disabled={busy}
+      <textarea className="editor" rows={7} name="answer" maxLength={3000} disabled={busy}
         value={text} onChange={event => {
           latest.current = event.target.value
           setText(event.target.value)
@@ -104,11 +113,26 @@ export default function Workspace({ session }) {
   const resource = useResource(session, '/interviews/' + id)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [operation, setOperation] = useState('')
   const [review, setReview] = useState(false)
+  const panel = useRef(null)
+  const previousPhase = useRef(null)
+  const phase = resource.data?.session.status
+  const position = resource.data?.session.position
+  useEffect(() => {
+    // Leave the skip link first in the tab order on initial load.
+    const wasLoaded = previousPhase.current != null
+    previousPhase.current = phase
+    if (wasLoaded && (phase === 'active' || phase === 'completed')) {
+      panel.current?.focus({ preventScroll: true })
+      panel.current?.scrollIntoView?.({ block: 'nearest' })
+    }
+  }, [position, phase, review])
   if (!resource.data) return <Pending resource={resource} />
   const item = resource.data.session
   async function run(action, body = {}) {
     if (busy) return
+    setOperation(action)
     setBusy(true)
     setError('')
     try {
@@ -122,19 +146,19 @@ export default function Workspace({ session }) {
   }
 
   const button = (action, name) => <button disabled={busy} className="primary" onClick={() => run(action)}>{name}</button>
-  return <article className="mx-auto max-w-3xl">
+  return <article className={'mx-auto ' + (item.status === 'completed' ? 'max-w-5xl' : 'max-w-3xl')}>
     <div className="actions justify-between"><Provider mode={item.provider} />
       {item.deadline && item.status !== 'completed' && <Countdown item={item} reload={resource.reload} />}</div>
-    <h1 className="mt-4 font-serif text-4xl tracking-tight">{item.title}</h1>
-    <p className="muted py-3">{item.targetRole} · {item.mode === 'guided' ? 'Guided practice' : 'Mock interview'} · {item.difficulty}</p>
+    <h1 className="display mt-4">{item.kind === 'practice' ? item.title : item.targetRole}</h1>
+    <p className="muted py-3">{item.kind === 'practice' ? item.targetRole : item.category} · {item.mode === 'guided' ? 'Guided practice' : 'Mock interview'} · {item.difficulty}</p>
     {item.status !== 'completed' && <>
       <progress max={item.count} value={item.position} aria-label="Questions finished" />
-      <p className="eyebrow mt-4">{item.status === 'active' && item.current && !review
+      <p className="eyebrow mt-4" aria-live="polite">{item.status === 'active' && item.current && !review
         ? 'Question ' + (item.position + 1) + ' of ' + item.count : item.position + ' of ' + item.count + ' finished'}</p>
     </>}
-    {busy && <p role="status" className="mb-4">Saving progress…</p>}
+    {busy && <p role="status" className="mb-4">{['submit','retry'].includes(operation) ? 'Evaluating answer…' : 'Saving progress…'}</p>}
     {error && <div role="alert" className="mb-4 text-rust">{error} <button className="action" onClick={resource.reload}>Reload</button></div>}
-    <div className="paper mt-4">
+    <div className="paper mt-4" ref={panel} tabIndex={-1}>
       {item.status === 'generating' && <p>Generation in progress. <button className="action" onClick={resource.reload}>Check progress</button></p>}
       {item.status === 'failed' && <>
         <p className="mb-4" role="alert">{item.failure === 'AI_DAILY_LIMIT' ? 'Daily AI limit reached. Try again tomorrow.' :
@@ -149,13 +173,16 @@ export default function Workspace({ session }) {
           button('start', item.kind === 'practice' ? 'Start practice' : 'Begin interview')}
       </>}
       {item.status === 'active' && (review ? <>
+        <h2 className="section-heading">Answer review</h2>
         <Review row={item.review.at(-1)} run={run} busy={busy} reload={resource.reload} />
         <button disabled={busy} className="primary mt-6" onClick={() => setReview(false)}>
           {item.current ? 'Next question' : 'Review completion'}
         </button>
       </> :
         item.current ? <Editor key={item.current.id} item={item} busy={busy} request={session.authenticatedRequest} run={run} /> : <>
-          <h2 className="section-heading">Finish this interview?</h2>
+          <div className="wrap"><Artwork variant="voice" /></div>
+          <h2 className="display my-5">That’s a wrap.</h2>
+          <p>{elapsed(item)} elapsed · {item.unresolved} awaiting evaluation</p>
           <p className="mb-5">{item.answered} answered · {item.skipped} skipped. Completing locks the record.</p>
           {button('complete', 'Complete interview')}
         </>)}

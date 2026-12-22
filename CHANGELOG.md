@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Phase 5
+
+- Preserved first-Tab access to Skip to content on direct loads. Weekly goals show the full total and surplus. Analytics now has readable scale labels and keyboard-selectable scores with UTC timestamps.
+
+- Introduced responsive navigation, a public introduction, theme preferences, accessible controls, a focused interview view and revised reports, history and analytics. The engineering preview is available only during development.
+- Added private cropped PNG photos, weekly goals and server-derived XP, levels and achievements. No changes to interview scoring or AI providers.
+- Added regressions for photos, theme, visibility controls, chips, activity rewards and duplicate prevention.
+
 ### Phase 4
 
 - Added personalized onboarding, saved preferred topics, dashboard, interview setup, drafts, save and resume, optional deadlines and single-topic practice.

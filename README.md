@@ -14,7 +14,7 @@ npm.cmd run dev
 
 For subsequent starts use npm.cmd run dev from the root. If ports 5173 and 3000 are already serving this app, reuse them. Stop your own development command with Ctrl+C.
 
-Open http://localhost:5173 using the exact hostname. **API connected** indicates liveness. Check http://localhost:5173/api/v1/ready for MongoDB. Create an account with a 12+ character password, edit your name and preferences, reload and sign out everywhere. Open /profile while signed out to verify the redirect. Sign in again and change the password. The old password should fail.
+Open http://localhost:5173 using the exact hostname. Open http://localhost:5173/api/v1/health to check API liveness. Check http://localhost:5173/api/v1/ready for MongoDB. Create an account with a 12+ character password, edit your name and preferences, reload and sign out everywhere. Open /profile while signed out to verify the redirect. Sign in again and change the password. The old password should fail.
 
 Run npm.cmd run check before handing off changes. Tests generate temporary keys and launch an isolated MongoDB process with a separate data directory. See [setup and troubleshooting](docs/DEPLOYMENT.md) for binary requirements and hosting limits.
 
@@ -41,9 +41,13 @@ Use npm.cmd in place of npm if PowerShell blocks npm.ps1.
 
 Use non-sensitive sample answers. The application saves drafts, submissions and feedback in MongoDB. See [session rules](docs/INTERVIEWS.md) and [current limitations](BUILD_STATUS.md).
 
-## Try the separate AI preview
+## Appearance and milestones
 
-Sign in and save all five interview preferences. Open **AI preview** at /ai, choose a category and difficulty, and select **Generate question**. Enter a non-sensitive answer and select **Evaluate answer**. Try HR to see technical accuracy marked as not applicable. The default **Mock mode** uses scripted fixtures without calling a model. No AI setup or API key is needed. Questions expire after 15 minutes and answers are not saved.
+Choose a theme in navigation or on your profile. Use Profile to crop a photo or set a weekly answer goal. Achievements shows badges and XP calculated from saved practice. See [experience and verification](docs/EXPERIENCE.md).
+
+## Try the separate AI preview in development
+
+Sign in and save all five interview preferences. Visit /ai directly in development, choose a category and difficulty, and select **Generate question**. Enter a non-sensitive answer and select **Evaluate answer**. Try HR to see technical accuracy marked as not applicable. The default **Mock mode** uses scripted fixtures without calling a model. No AI setup or API key is needed. Questions expire after 15 minutes and answers are not saved.
 
 See [AI architecture and settings](docs/AI.md) for limits, optional local Ollama and llama.cpp support and test boundaries.
 

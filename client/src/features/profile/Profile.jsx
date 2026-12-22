@@ -1,7 +1,13 @@
+import { useState } from 'react'
+import Photo from './Photo.jsx'
+import { Chips } from '../../shared/Choices.jsx'
+import { Theme } from '../../shared/Brand.jsx'
+import { topics } from '../interviews/common.jsx'
 import { Link } from 'react-router'
 import { Field, Form, NameField, validatePassword } from '../../shared/Form.jsx'
 
 function Preferences({ user, submit }) {
+  const [skills, setSkills] = useState(user.technicalSkills)
   async function save(values) {
     const technicalSkills = values.technicalSkills.split(',').map(skill => skill.trim())
     if (technicalSkills.length > 20 || technicalSkills.some(s => !s || s.length > 50) ||
@@ -32,8 +38,7 @@ function Preferences({ user, submit }) {
           </select>
         </Field>
       </div>
-      <Field label="Technical skills" name="technicalSkills" defaultValue={user.technicalSkills.join(', ')}
-        hint="Separate up to 20 skills with commas." />
+      <Chips name="technicalSkills" label="Technical skills" value={skills} onChange={setSkills} options={topics} limit={20} />
       <Field label="Preparation goals" name="preparationGoals" defaultValue={user.preparationGoals} maxLength={500} />
     </Form>
   )
@@ -49,11 +54,12 @@ export default function Profile({ session, security }) {
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-5xl flex-1 content-start gap-8 py-12 md:grid-cols-[2fr_3fr] md:py-20">
+    <main className="workspace split settings">
       <section className="min-w-0">
         <p className="eyebrow">Your account</p>
         <h1 className="title">{security ? 'Security' : 'Your profile'}</h1>
         <p className="mb-6 break-all text-ink/75">{user.email}</p>
+        {!security && <div className="paper mb-5"><Photo session={session} /><h2 className="mt-6 mb-2 font-semibold">Appearance</h2><Theme /></div>}
         <Link className="action block" to="/onboarding">Review interview preferences</Link>
         <Link className="text-rust underline underline-offset-4" to={security ? '/profile' : '/password'}>
           {security ? 'Back to profile' : 'Change password'}
@@ -68,7 +74,7 @@ export default function Profile({ session, security }) {
           <Field label="Confirm new password" name="confirm" autoComplete="new-password" type="password" />
         </Form>
       ) : (
-        <section className="min-w-0">
+        <section className="paper">
           <Form action="Save name" success="Name saved." onSave={values => submit('/users/profile', values, 'PATCH')}>
             <NameField name={user.fullName} />
           </Form>
@@ -77,6 +83,12 @@ export default function Profile({ session, security }) {
             ? 'Setup complete. You can change your preferences here.'
             : 'Save your preferences to complete your initial setup.'}</p>
           <Preferences user={user} submit={submit} />
+          <h2 className="section-heading mt-8">Weekly goal</h2>
+          <Form action="Save goal" success="Weekly goal saved." onSave={values =>
+            submit('/users/profile', { weeklyGoal: Number(values.weeklyGoal) }, 'PATCH')}>
+            <Field name="weeklyGoal" label="Answers per week" type="number" min="1" max="100" step="1"
+              defaultValue={user.weeklyGoal ?? 10} hint="Monday through Sunday, UTC. Includes topic practice." />
+          </Form>
         </section>
       )}
     </main>

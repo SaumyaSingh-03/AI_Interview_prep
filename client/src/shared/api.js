@@ -1,5 +1,7 @@
 const origin = (import.meta.env.VITE_API_ORIGIN || '').replace(/\/$/, '')
 
+export const avatarUrl = revision => origin + '/api/v1/users/avatar/' + encodeURIComponent(revision)
+
 const messages = {
   SESSION_CONFLICT: 'Your session changed. Reload to see the latest progress.',
   PROVIDER_CHANGED: 'Restore the original provider settings to continue this session.',
