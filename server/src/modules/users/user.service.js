@@ -26,4 +26,9 @@ export async function revokeSessions(identity, passwordHash) {
   if (!result.matchedCount) throw unauthorized()
 }
 
+export async function readPhoto(identity, avatarRevision) {
+  const user = await User.findOne({ ...identity, avatarRevision }).select('avatar')
+  return user?.avatar
+}
+
 export { publicUser }

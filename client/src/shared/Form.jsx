@@ -1,7 +1,18 @@
 import { useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 
 export function Field({ label, hint, children, ...props }) {
+  const [show, setShow] = useState(false)
+  if (props.type === 'password') return <div className="grid gap-1.5 text-sm font-semibold">
+    <label htmlFor={props.name}>{label}</label>
+    <div className="password"><input required {...props} id={props.name} type={show ? 'text' : 'password'}
+      aria-describedby={hint ? props.name + '-hint' : undefined} />
+      <button className="icon" type="button" aria-label={(show ? 'Hide ' : 'Show ') + label.toLowerCase()} onClick={() => setShow(!show)}>
+        {show ? <EyeOff size={18} /> : <Eye size={18} />}
+      </button>
+    </div>
+    {hint && <span className="muted" id={props.name + '-hint'}>{hint}</span>}
+  </div>
   return (
     <label className="grid gap-1.5 text-sm font-semibold">
       {label}
@@ -14,6 +25,7 @@ export function Field({ label, hint, children, ...props }) {
 export function Form({ onSave, action, children, success }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  const [edited, setEdited] = useState(false)
   const [saved, setSaved] = useState(false)
 
   async function submit(event) {
@@ -25,6 +37,7 @@ export function Form({ onSave, action, children, success }) {
     try {
       await onSave(Object.fromEntries(new FormData(event.currentTarget)))
       setSaved(true)
+      setEdited(false)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -33,10 +46,11 @@ export function Form({ onSave, action, children, success }) {
   }
 
   return (
-    <form className="account-form" onSubmit={submit} onChange={() => setSaved(false)}>
+    <form className="account-form" onSubmit={submit} onChange={() => { setEdited(true); setSaved(false) }}>
       <fieldset disabled={pending} className="grid min-w-0 gap-5">
         {children}
         {error && <p role="alert" className="text-rust">{error}</p>}
+        {edited && success && <p className="muted">Unsaved changes</p>}
         {saved && success && <p role="status" className="text-sage">{success}</p>}
         <button className="primary justify-self-start">
           {pending ? 'Please wait…' : action}<ArrowRight size={17} aria-hidden="true" />

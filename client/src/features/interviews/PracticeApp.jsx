@@ -6,6 +6,7 @@ import Workspace from './Workspace.jsx'
 import Dashboard from './Dashboard.jsx'
 
 export default function PracticeApp({ session }) {
+  const seen = session.milestones
   const location = useLocation()
   return <main className="workspace">
     <Routes>
@@ -14,8 +15,9 @@ export default function PracticeApp({ session }) {
       <Route path="/practice" element={<Setup key={location.key} session={session} practice />} />
       <Route path="/interviews/:id" element={<Workspace key={location.pathname} session={session} />} />
       <Route path="/history" element={<History session={session} />} />
-      <Route path="/analytics" element={<Dashboard session={session} full />} />
-      <Route path="/dashboard" element={<Dashboard session={session} />} />
+      <Route path="/analytics" element={<Dashboard session={session} seen={seen} full />} />
+      <Route path="/dashboard" element={<Dashboard session={session} seen={seen} />} />
+      <Route path="/achievements" element={<Dashboard session={session} seen={seen} badges />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   </main>

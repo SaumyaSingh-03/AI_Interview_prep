@@ -31,6 +31,14 @@
 - Grow unit, API integration, component and end-to-end coverage with features. Prioritize authentication, authorization, user isolation, creation, submission, evaluation, completion, resumption, progress math and error recovery.
 - Keep main stable. Use feature/ and fix/ branches, conventional commits and semantic versions (major breaking, minor additive, patch fixes). Tag only verified releases with permission. Never automatically push, merge, deploy or publish. Keep CI efficient and investigate failures.
 
+## Phase 5 boundaries
+
+Phase 5 covers premium responsive UI, accessibility, dark mode, profile photos, weekly goals and activity achievements. Phase 5.5 is planned for eligible free-tier live AI integration, resume parsing and resume-based questions, voice interviews, optional webcam interviews, opt-in leaderboards and adaptive questions. Phase 6 covers integrated testing, security and privacy review, live AI verification, optimization, eligible free deployment, professional documentation and portfolio preparation. No later-phase implementation or deployment without a new request.
+
+- Keep the public theme bootstrap synchronous. Only the appearance preference goes into localStorage. Verify dark, light, system, keyboard, reduced motion and narrow layouts. Keep the engineering preview development-only.
+- Preserve the avatar-only JSON limit, authenticated owner and sessionVersion predicate. Keep files and metadata on the client. Only validated fixed-length RGB pixels may be encoded into PNG by the server. Never include image bytes in account JSON or prompts.
+- XP, milestones and badges reflect saved activity. Recompute them from the owner's records and test retries, deletion and Monday UTC rollover. Never accept reward counts in writes or use simulated scores for achievements. See docs/EXPERIENCE.md.
+
 ## AI invariants
 
 - Read docs/AI.md before changing AI behavior. Keep preview routes behind the same session, CSRF, body and usage controls as today. Use the shared AI service for generation and evaluation. Keep reference points and criteria server-side.

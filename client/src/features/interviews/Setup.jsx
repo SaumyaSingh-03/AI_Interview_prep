@@ -1,7 +1,17 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { CodeXml, MessagesSquare, Shuffle, ContactRound, Lightbulb, Timer } from 'lucide-react'
 import { Field } from '../../shared/Form.jsx'
-import { categories, difficulties, Options, Pending, Provider, splitList, Suggestions, useResource } from './common.jsx'
+import { Choices, Chips } from '../../shared/Choices.jsx'
+import { Pending, Provider, splitList, Suggestions, topics, useResource, label } from './common.jsx'
+
+const types = [
+  ['technical', 'Technical', 'Concepts & problems', CodeXml], ['hr', 'HR', 'Goals & teamwork', ContactRound],
+  ['behavioral', 'Behavioral', 'Stories from experience', MessagesSquare], ['mixed', 'Mixed', 'Technical + behavioral', Shuffle],
+]
+const modes = [['guided', 'Guided practice', 'Feedback after each answer', Lightbulb],
+  ['mock', 'Mock interview', 'Feedback at the end', Timer]]
+const levels = [['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced']]
 
 export default function Setup({ session, practice = false }) {
   const { user, authenticatedRequest } = session
@@ -14,21 +24,29 @@ export default function Setup({ session, practice = false }) {
   const [error, setError] = useState('')
   const resource = useResource(session, '/ai/mode')
   const defaults = user.preferredTopics?.length ? user.preferredTopics : user.technicalSkills.slice(0, 5)
+  const [selected, setSelected] = useState(previous?.topics ?? defaults)
+  const [topic, setTopic] = useState(query.get('topic')?.slice(0, 50) || defaults[0] || '')
+  const [options, setOptions] = useState({
+    difficulty: previous?.difficulty ?? (levels.some(([v]) => v === query.get('difficulty')) ? query.get('difficulty') : 'beginner'),
+    category: previous?.category ?? (user.interviewType === 'both' ? 'mixed' : user.interviewType),
+    count: previous?.count ?? 5, minutes: previous?.minutes ?? 0, mode: previous?.mode ?? 'guided',
+  })
+  const choice = name => ({ name, value: options[name], onChange: value => setOptions({ ...options, [name]: value }) })
   if (!user.onboardingComplete) return <Link className="primary" to="/onboarding">Complete your preferences</Link>
   if (!resource.data) return <Pending resource={resource} />
   function review(event) {
     event.preventDefault()
     setError('')
     try {
-      const values = Object.fromEntries(new FormData(event.currentTarget))
-      const common = { requestId: crypto.randomUUID(), difficulty: values.difficulty }
+      const values = new FormData(event.currentTarget)
+      const requestId = crypto.randomUUID()
       if (practice) {
-        if (!values.topic.trim()) throw Error('Enter a topic.')
-        setPlan({ ...common, topic: values.topic.trim() })
+        if (!topic.trim()) throw Error('Enter a topic.')
+        setPlan({ requestId, difficulty: options.difficulty, topic: topic.trim() })
       } else {
-        if (!values.targetRole.trim()) throw Error('Enter a role.')
-        setPlan({ ...common, targetRole: values.targetRole.trim(), topics: splitList(values.topics, 5),
-          count: Number(values.count), minutes: Number(values.minutes), mode: values.mode, category: values.category })
+        const targetRole = values.get('targetRole').trim()
+        if (!targetRole) throw Error('Enter a role.')
+        setPlan({ ...options, requestId, targetRole, topics: splitList(values.get('topics'), 5) })
       }
     } catch (err) { setError(err.message) }
   }
@@ -41,49 +59,47 @@ export default function Setup({ session, practice = false }) {
       if (result) navigate('/interviews/' + result.session.id, { replace: true })
     } catch (err) { setError(err.message) } finally { setPending(false) }
   }
-  return <div className="split">
+  return <div className="split setup">
     <section>
       <p className="eyebrow">{practice ? 'One question' : 'Interview setup'}</p>
       <h1 className="title">{practice ? 'Topic practice' : 'New interview'}</h1>
-      <Provider mode={resource.data.mode} />
-      <p className="muted mt-4">Your role, skills, goals and answers may be processed by the selected model.
-        Saved sessions include answers and feedback. Keep private information out.</p>
-      <p className="muted mt-3">Mock AI uses scripted feedback. Mock interview mode delays feedback until completion.</p>
+      <div className="tint grid gap-3">
+        <Provider mode={resource.data.mode} />
+        <p className="display">{practice ? 'One focused question.' : options.count + ' questions'}</p>
+        <p>{label(options.difficulty)} · {practice ? 'Guided' : label(options.category) + ' · ' + label(options.mode)}</p>
+        <p>{options.minutes && !practice ? options.minutes + ' minutes. Time runs while away.' : 'Untimed · Save and resume'}</p>
+      </div>
+      <p className="muted mt-4">Mock AI gives scripted feedback. Mock interview mode delays feedback until completion.</p>
+      <p className="muted mt-3">Your role, skills, goals and answers may reach the selected model. Answers and feedback are saved. Leave out private information.</p>
       {practice && <Link className="action" to="/history?kind=practice">Practice history</Link>}
     </section>
     <section className="paper">
       <form hidden={!!plan} onSubmit={review}>
         <Suggestions />
-        <div className="grid gap-5 sm:grid-cols-2">
-          {practice ? <Field label="Topic" name="topic" list="topics" maxLength={50}
-            defaultValue={query.get('topic')?.slice(0, 50) || defaults[0]} /> : <>
+        <div className="grid gap-6">
+          {practice ? <>
+            <Field label="Topic" name="topic" list="topics" maxLength={50} value={topic} onChange={e => setTopic(e.target.value)} />
+            <div className="actions">{[...new Set([...defaults, ...topics])].slice(0, 10).map(t =>
+              <button type="button" className="pill suggest" key={t} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>
+          </> : <>
             <Field label="Target role" name="targetRole" list="roles" maxLength={100} defaultValue={previous?.targetRole ?? user.targetRole} />
-            <Field label="Category"><select name="category" defaultValue={previous?.category ??
-              (user.interviewType === 'both' ? 'mixed' : user.interviewType)}><Options items={categories} /></select></Field>
-            <Field label="Interview mode"><select name="mode" defaultValue={previous?.mode}>
-              <option value="guided">Guided practice</option><option value="mock">Mock interview</option>
-            </select></Field>
-            <Field label="Questions"><select name="count" defaultValue={previous?.count}><Options items={[5, 10, 15]} /></select></Field>
-            <Field label="Time limit"><select name="minutes" defaultValue={previous?.minutes}>
-              <option value="0">Untimed</option>{[10, 20, 30, 45].map(n => <option key={n} value={n}>{n} minutes</option>)}
-            </select></Field>
+            <Choices title="Category" {...choice('category')} options={types} cards />
+            <Choices title="Interview mode" {...choice('mode')} options={modes} cards />
+            <Chips name="topics" label="Topics" options={topics} value={selected} onChange={setSelected} />
+            <Choices title="Questions" {...choice('count')} options={[5, 10, 15]} />
+            <Choices title="Time limit" {...choice('minutes')} options={[[0, 'Untimed'], ...[10,20,30,45].map(n => [n, n + ' min'])]} />
           </>}
-          <Field label="Difficulty"><select name="difficulty" defaultValue={previous?.difficulty ?? query.get('difficulty') ?? 'beginner'}>
-            <Options items={difficulties} /></select></Field>
-          {!practice && <div className="sm:col-span-2"><Field label="Topics" name="topics" list="topics"
-            defaultValue={(previous?.topics ?? defaults).join(', ')} hint="Choose one or enter up to five, separated by commas." /></div>}
+          <Choices title="Difficulty" {...choice('difficulty')} options={levels} />
         </div>
         <button className="primary mt-7">Review setup</button>
       </form>
-      {plan && <div>
+      {plan && <div className="reveal grid gap-4">
         <h2 className="section-heading">Review setup</h2>
         <p>{plan.targetRole ?? user.targetRole} · {plan.difficulty}</p>
-        <p className="my-3">{practice ? plan.topic + ' · 1 guided question' :
-          plan.category + ' · ' + plan.mode + ' · ' + plan.count + ' questions'}</p>
+        <p>{practice ? plan.topic + ' · 1 guided question' : label(plan.category) + ' · ' + plan.mode + ' · ' + plan.count + ' questions'}</p>
         <p>{plan.topics?.join(', ')}</p>
-        <p className="muted my-4">{plan.minutes ? plan.minutes + ' minutes. The timer continues while paused or away.' : 'Untimed. Save and resume at any time.'}</p>
-        <p className="muted mb-5">Questions are saved before you start. Generation runs in batches of up to five.
-          Skips and unanswered questions earn no credit. A score requires at least one evaluated answer.</p>
+        <p>{plan.minutes ? plan.minutes + ' minutes. The timer continues while paused or away.' : 'Untimed. Save and resume at any time.'}</p>
+        <p className="muted">Questions are saved before you start. Skips and unanswered questions earn no credit. A score needs an evaluated answer.</p>
         <div className="actions">
           <button className="action" disabled={pending} onClick={() => { setPlan(null); setError('') }}>Edit</button>
           <button className="primary" disabled={pending} onClick={create}>{pending ? 'Preparing questions…' : 'Generate questions'}</button>

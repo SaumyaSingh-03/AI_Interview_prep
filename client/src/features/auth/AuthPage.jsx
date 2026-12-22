@@ -1,3 +1,4 @@
+import { Artwork } from '../../shared/Brand.jsx'
 import { Link } from 'react-router'
 import { Field, Form, NameField, validatePassword } from '../../shared/Form.jsx'
 
@@ -8,7 +9,7 @@ export default function AuthPage({ register, session }) {
   }
 
   return (
-    <main className="grid flex-1 items-center gap-12 py-12 md:grid-cols-2">
+    <main className="auth">
       <section className="mx-auto w-full max-w-md">
         <p className="eyebrow">{register ? 'Get started' : 'Your account'}</p>
         <h1 className="title">{register ? 'Create an account' : 'Welcome back'}</h1>
@@ -26,7 +27,8 @@ export default function AuthPage({ register, session }) {
           </Link>
         </p>
       </section>
-      <img src="/conversation.svg" width="500" height="450" alt="" className="mx-auto hidden w-4/5 md:block" />
+      <aside><Artwork variant={register ? 'rise' : 'voice'} /><p className="display">{register ? 'Start with one question.' : 'Pick up where you left off.'}</p>
+        <p>{register ? 'Choose a role and build your own practice routine.' : 'Your interviews and feedback are saved to your account.'}</p></aside>
     </main>
   )
 }

@@ -1,5 +1,34 @@
 # Build status
 
+## Phase 5 · Premium UI and accessibility
+
+Baseline on feature/premium-ui passed lint, 16 React and 38 server tests and Vite build. Main JS 91.04 kB, practice JS 9.85 kB and CSS 5.54 kB gzip.
+
+- [x] Avatar storage, weekly goals, XP and badges
+- [x] Theme, navigation, public pages and controls
+- [x] Authenticated screens, feedback, history and profile
+- [x] Browser review, accessibility, regression, documentation and cleanup
+
+### Final UI review · 2026-12-22
+
+- Reproduced the unfocused skip link in a scrolled full-page capture only when reverting to offset-only positioning in Chrome. Kept the existing clipping rule and stopped automatic focus on initial load. Setup and report both passed first Tab, visible focus, Enter to main content and unchanged page height.
+- Chrome at 100% zoom checked setup, report, dashboard, analytics and achievements at 360, 390, 768, 1024 and 1440 px in both themes. No page or tested control overflow. Trend labels now stay at 14 px. Verified keyboard and click selection of recorded mock scores.
+- Registered a QA account, edited its profile, goal and photo, signed out, stopped Express and launched it in a new Node process against the same isolated MongoDB instance. Sign-in restored the same account, name, skills, goal and photo. Replacement, removal and theme persistence passed. Two complete five-answer interviews plus one practice answer produced 95 XP, two earned badges and 11 answers against a goal of 3. Repeating completion did not duplicate credit.
+- Final `npm.cmd run check` passed lint, 24 React tests, 40 server tests and the production build. Gzip sizes were 96.31 kB main JS, 12.69 kB practice JS and 8.31 kB CSS. Temporary browser, app servers and isolated MongoDB closed.
+
+### Initial Phase 5 results
+
+- The original attachment deferred dark mode, uploads and gamification. The expanded request authorized all three, including minimal account and analytics additions. No interview schema, scoring, authentication or provider changes. No dependencies, external storage or paid services added.
+- Final npm.cmd run check passed ESLint, 20 React and 40 server tests and the Vite production build. Added theme, photo validation and ownership, password visibility, chip controls, UTC milestones, XP replay and deletion checks. The first frontend run exposed a missing-name fallback and later slow initialization. A local memory server also missed its startup deadline. Two Vitest workers and a 60-second isolated database startup budget reduce contention. Application database timeouts are unchanged.
+- Vite gzip sizes changed from 91.04 to 96.30 kB for the main JS, 9.85 to 12.34 kB for the practice chunk and 5.54 to 8.15 kB for CSS. A small synchronous theme bootstrap is copied separately.
+- Chrome with isolatedMongo() and explicit mock AI verified direct and proxied health, readiness, signed-out denial, registration, onboarding, sign-in, sign-out, session restoration, theme selection, mobile drawer dismissal and focus return, photo crop, replacement, persistence after refresh and removal, profile edits and weekly goal persistence. Checked guided feedback, completion, reports, search and reset, timed mock answer concealment, saved draft after refresh and resume, practice, charts and badges. Two fully answered five-question interviews and one individual practice submission returned 95 XP.
+- Reviewed desktop light and mobile dark screenshots of 16 primary screens. Fixed wrapping chip controls, hidden skip link placement, score-ring styling, focus in the question panel, synchronized theme controls and clearer empty activity tracks. Dashboard horizontal fit checked at 360, 390, 768, 1024, 1366, 1440 and 1920 pixels. Also checked 150% dashboard CSS zoom, reduced-motion emulation, a 360 × 440 editor viewport and the weekly-goal status notification. The test browser and temporary servers were closed. Token contrast checks on base, surface, peach and sage backgrounds found at least 4.89:1 for normal text and 3.05:1 for control boundaries. This is not a full WCAG audit.
+- See [experience rules](docs/EXPERIENCE.md) and [roadmap](ROADMAP.md). Phase 5 covers premium responsive UI, accessibility, dark mode, profile photos, weekly goals and activity achievements. Phase 5.5 is planned for eligible free-tier live AI integration, resume parsing and resume-based questions, voice interviews, optional webcam interviews, opt-in leaderboards and adaptive questions. Phase 6 covers integrated testing, security and privacy review, live AI verification, optimization, eligible free deployment, professional documentation and portfolio preparation. No later-phase implementation or deployment without a new request.
+
+### Remaining verification
+
+Live AI, persistent development database restart, hosted checks and earlier deployment findings remain open. Real touch keyboards, assistive technology, cross-browser testing and production access controls still need review. The screenshots are local QA artifacts outside the repository.
+
 ## Phase 4 · Functional application · 2026-12-21
 
 Baseline on feature/interview-engine passed npm run check (9 client and 25 backend tests, lint and build). Isolated Chrome passed registration, preferences, refresh, AI preview, sign-out and sign-in. Direct and Vite health and readiness returned 200. Anonymous account access returned 401.

@@ -9,6 +9,9 @@ const userSchema = new mongoose.Schema({
   },
   passwordHash: { type: String, required: true, select: false, minlength: 60, maxlength: 60 },
   sessionVersion: { type: Number, default: 0, min: 0, select: false },
+  weeklyGoal: { type: Number, default: 10, min: 1, max: 100 },
+  avatar: { type: Buffer, select: false },
+  avatarRevision: { type: String, default: null },
   targetRole: { type: String, trim: true, maxlength: 100, default: '' },
   experienceLevel: { type: String, enum: [...levels, ''], default: '' },
   preferredTopics: { type: [String], default: [], validate: items => items.length <= 5 },
@@ -26,6 +29,6 @@ export const User = mongoose.model('User', userSchema)
 export function publicUser(user) {
   const { id, fullName, email, preferredTopics, targetRole, experienceLevel, technicalSkills,
     interviewType, preparationGoals, onboardingComplete, createdAt, updatedAt } = user
-  return { id, fullName, email, preferredTopics, targetRole, experienceLevel, technicalSkills,
+  return { weeklyGoal: user.weeklyGoal, avatarRevision: user.avatarRevision, id, fullName, email, preferredTopics, targetRole, experienceLevel, technicalSkills,
     interviewType, preparationGoals, onboardingComplete, createdAt, updatedAt }
 }

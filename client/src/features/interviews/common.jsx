@@ -66,12 +66,18 @@ export function Pending({ resource }) {
   )
 }
 
-export function Provider({ mode }) {
-  return <span className="text-sm font-semibold text-sage">{mode === 'mock' ? 'Simulated · mock AI' : 'Local model · ' + mode}</span>
+export function elapsed(item) {
+  const seconds = Math.max(0, Math.round((Date.parse(item.completedAt || item.serverTime) - Date.parse(item.startedAt)) / 1000))
+  if (!Number.isFinite(seconds)) return '—'
+  return (seconds >= 60 ? Math.floor(seconds / 60) + ' min ' : '') + seconds % 60 + ' sec'
 }
 
-export function SessionLink({ item }) {
-  return <Link className="action" to={'/interviews/' + item.id}>
+export function Provider({ mode }) {
+  return <span className="pill">{mode === 'mock' ? 'Simulated · mock AI' : 'Local model · ' + mode}</span>
+}
+
+export function SessionLink({ item, prominent = false }) {
+  return <Link className={prominent ? 'primary' : 'action'} to={'/interviews/' + item.id}>
     {item.status === 'completed' ? 'View report' : item.status === 'ready' ? 'Start' : 'Continue'}
   </Link>
 }

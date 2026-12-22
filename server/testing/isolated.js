@@ -13,6 +13,6 @@ export async function isolatedMongo() {
   }).match(/db version v([\d.]+)/)?.[1]
   return MongoMemoryServer.create({
     binary: systemBinary ? { systemBinary, version } : {},
-    instance: { ip: '127.0.0.1' },
+    instance: { ip: '127.0.0.1', launchTimeout: 60000 },
   })
 }

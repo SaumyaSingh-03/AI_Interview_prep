@@ -16,6 +16,12 @@ Rehearsal helps a candidate practice for technical and HR interviews, learn from
 
 See [engine rules](docs/INTERVIEWS.md) for the scoring, UTC activity, provider isolation and recommendation policies. The dashboard and history should support starting, continuing, reviewing, repeating settings and explicitly confirming permanent deletion of individual sessions.
 
+## Expanded roadmap and acceptance
+
+Phase 5 covers premium responsive UI, accessibility, dark mode, profile photos, weekly goals and activity achievements. Phase 5.5 is planned for eligible free-tier live AI integration, resume parsing and resume-based questions, voice interviews, optional webcam interviews, opt-in leaderboards and adaptive questions. Phase 6 covers integrated testing, security and privacy review, live AI verification, optimization, eligible free deployment, professional documentation and portfolio preparation. No later-phase implementation or deployment without a new request.
+
+People can choose system, dark or light appearance per browser, use keyboard navigation and a compact interview view, manage a private cropped photo with initials fallback, and set an answer target for the UTC week. Show real saved activity with level and badge progress. Refreshes, evaluation retries and completion replay cannot award additional XP. Explain what counted, independent of score and AI provider. Keep private preparation data out of public rankings.
+
 ## Quality and constraints
 
 - Use JavaScript, React/Vite, Tailwind, Lucide, Express and npm workspaces. Add Framer Motion when meaningful transitions are needed. Introduce MongoDB/Mongoose, bcrypt, JWT and charts with their owning features.

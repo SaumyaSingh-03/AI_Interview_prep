@@ -2,6 +2,22 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { statistics, recommend } from '../src/modules/analytics/statistics.js'
 
+import { achievements } from '../src/modules/analytics/achievements.js'
+
+test('Monday resets weekly progress, skips earn no XP and streaks unlock milestones', () => {
+  const work = [0, 1, 2, 3].map(days => ({
+    ...fixture(days * 10, now - days * 86400000), count: 1,
+  }))
+  work.push({ ...work[0], answers: [{ status: 'skipped' }] })
+  const rewards = achievements(work, statistics(work, now), 7, now)
+  assert.equal(rewards.weekly, 1)
+  assert.equal(rewards.xp, 100)
+  assert.equal(rewards.level, 2)
+  assert.equal(rewards.badges.find(b => b.target === 3).earned, true)
+  assert.equal(rewards.badges.find(b => b.target === 7).earned, false)
+  assert.deepEqual(achievements(work, statistics(work, now), 7, now), rewards)
+})
+
 const now = Date.parse('2026-12-21T00:01:00Z')
 function fixture(overall, date, provider = 'mock', kind = 'interview') {
   return { overall, kind, startedAt: date, completedAt: date, status: 'completed', provider,

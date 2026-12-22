@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Field } from '../../shared/Form.jsx'
-import { Suggestions, splitList } from './common.jsx'
+import { Chips, Choices } from '../../shared/Choices.jsx'
+import { Suggestions, splitList, topics } from './common.jsx'
 
 const steps = ['Your direction', 'Skills & topics', 'Your preferences', 'Review your plan']
 
@@ -27,9 +28,13 @@ export default function Onboarding({ session }) {
     try {
       if (!data.targetRole.trim()) throw Error('Enter a role.')
       if (step === 0) return move(1)
-      const technicalSkills = splitList(data.technicalSkills, 20)
-      const preferredTopics = data.preferredTopics.trim() ? splitList(data.preferredTopics, 5) : []
-      if (step === 1) return move(2)
+      const entries = step === 1 ? Object.fromEntries(new FormData(event.currentTarget)) : data
+      const technicalSkills = splitList(entries.technicalSkills, 20)
+      const preferredTopics = entries.preferredTopics.trim() ? splitList(entries.preferredTopics, 5) : []
+      if (step === 1) {
+        setData({ ...data, technicalSkills: technicalSkills.join(', '), preferredTopics: preferredTopics.join(', ') })
+        return move(2)
+      }
       if (!data.preparationGoals.trim()) throw Error('Describe a goal.')
       if (step === 2) return move(3)
       setBusy(true)
@@ -48,20 +53,21 @@ export default function Onboarding({ session }) {
       </section>
       <form className="paper" onSubmit={submit}>
         <Suggestions />
+        <progress aria-label="Onboarding step" className="mb-6" value={step + 1} max={4} />
         <p role="status" className="eyebrow">Step {step + 1} of 4</p>
         <h2 className="section-heading">{steps[step]}</h2>
-        <fieldset disabled={busy} className="grid gap-5" key={step}>
+        <fieldset disabled={busy} className="grid gap-5 reveal" key={step}>
           {step === 0 && <>
             <Field label="Target role" {...field('targetRole')} maxLength={100} list="roles" hint="Choose a role or enter your own." />
-            <Field label="Experience level"><select {...field('experienceLevel')} required>
-              <option disabled value="">Choose level</option><option value="student">Student</option>
-              <option value="entry">Entry level</option><option value="mid">Mid-level</option><option value="senior">Senior</option>
-            </select></Field>
+            <Choices title="Experience level" name="experienceLevel" value={data.experienceLevel}
+              onChange={experienceLevel => setData({ ...data, experienceLevel })}
+              options={[[ 'student','Student'], ['entry','Entry level'], ['mid','Mid-level'], ['senior','Senior']]} />
           </>}
           {step === 1 && <>
-            <Field label="Technical skills" {...field('technicalSkills')} hint="Separate up to 20 skills with commas." />
-            <Field label="Preferred topics" {...field('preferredTopics')} list="topics" required={false}
-              hint="Optional. Choose one or enter up to five, separated by commas." />
+            {['technicalSkills', 'preferredTopics'].map((name, i) =>
+              <Chips key={name} label={i ? 'Preferred topics' : 'Technical skills'} optional={!!i}
+                name={name} limit={i ? 5 : 20} options={topics} value={data[name].split(', ').filter(Boolean)}
+                onChange={list => setData({ ...data, [name]: list.join(', ') })} />)}
           </>}
           {step === 2 && <>
             <Field label="Preferred interviews"><select required {...field('interviewType')}>

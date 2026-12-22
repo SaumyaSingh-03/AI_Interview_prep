@@ -170,8 +170,13 @@ test('analytics enforces owner boundaries, excludes failed scores and reflects d
   const scored = await call('analytics')
   assert.equal(scored.groups[0].practiceCount, initial.groups[0].practiceCount + 1)
   assert.equal(scored.attempted, pending.attempted)
+  assert.equal(scored.rewards.xp, initial.rewards.xp + 5)
+  assert.equal(pending.rewards.xp, scored.rewards.xp)
+  await call(url + '/complete', {})
+  assert.equal((await call('analytics')).rewards.xp, scored.rewards.xp)
   await call(url, {}, 200, user, 'DELETE')
   assert.equal((await call('analytics')).attempted, initial.attempted)
+  assert.equal((await call('analytics')).rewards.xp, initial.rewards.xp)
   await call(url, undefined, 404)
 })
 
@@ -200,6 +205,39 @@ test('history recovers an interrupted evaluation and only one concurrent retry c
   assert.equal(recovered.review.length, 1)
   assert.equal(recovered.review[0].status, 'evaluated')
   assert.equal(recovered.overall, 20)
+})
+
+test('avatars are private and replaceable, goal changes cannot set XP', async () => {
+  const path = 'users/avatar'
+  const first = { rgb: Buffer.alloc(76800, 230).toString('base64') }
+  await call(path, first, 401, '')
+  await call(path, first, 403, user, 'POST', { 'X-Rehearsal': '' })
+  for (const invalid of [{ rgb: '<svg/>' }, { rgb: '!'.repeat(first.rgb.length) }, { ...first, owner: 'other' }]) {
+    await call(path, invalid, 400)
+  }
+  await call(path, { rgb: 'A'.repeat(110000) }, 413)
+  const saved = (await call(path, first)).user
+  const url = path + '/' + saved.avatarRevision
+  assert.ok(saved.avatarRevision)
+  assert.equal(saved.avatar, undefined)
+  assert.equal((await call('auth/me')).user.avatarRevision, saved.avatarRevision)
+  await call(url, undefined, 404, stranger)
+  const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/v1/' + url, { headers: { cookie: user } })
+  assert.equal(response.headers.get('content-type'), 'image/png')
+  const png = Buffer.from(await response.arrayBuffer())
+  assert.equal(png.readUInt32BE(16), 160)
+  assert.equal(png.readUInt32BE(20), 160)
+  const next = (await call(path, { rgb: 'A'.repeat(first.rgb.length) })).user
+  assert.notEqual(next.avatarRevision, saved.avatarRevision)
+  await call(url, undefined, 404)
+  assert.equal((await call(path, {}, 200, user, 'DELETE')).user.avatarRevision, null)
+  await call(path + '/' + next.avatarRevision, undefined, 404)
+  for (const change of [{ xp: 999 }, { weeklyGoal: 0 }, { weeklyGoal: 1.5 }, { avatar: 'fake' }]) {
+    await call('users/profile', change, 400, user, 'PATCH')
+  }
+  await call('users/profile', { weeklyGoal: 12 }, 200, user, 'PATCH')
+  assert.equal((await call('analytics')).rewards.goal, 12)
+  assert.equal((await call('analytics', undefined, 200, stranger)).rewards.goal, 10)
 })
 
 test('expired deadline closes a paused session without submitting remaining questions', async () => {

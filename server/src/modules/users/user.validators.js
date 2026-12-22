@@ -20,5 +20,5 @@ const preferences = {
 }
 
 export const onboarding = z.strictObject(preferences)
-export const profile = z.strictObject({ fullName, ...preferences }).partial()
+export const profile = z.strictObject({ fullName, weeklyGoal: z.number().int().min(1).max(100), ...preferences }).partial()
   .refine(body => Object.keys(body).length > 0, 'Include at least one profile field.')

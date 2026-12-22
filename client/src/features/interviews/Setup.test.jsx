@@ -23,7 +23,9 @@ test('onboarding preserves saved preferences through review and completion', asy
 test('review uses profile topics and requests exactly the chosen count', async () => {
   const authenticatedRequest = vi.fn().mockResolvedValueOnce({ mode: 'mock' }).mockResolvedValue(null)
   render(<MemoryRouter><Setup session={{ user, authenticatedRequest }} /></MemoryRouter>)
-  fireEvent.change(await screen.findByLabelText('Questions'), { target: { value: '15' } })
+  const count = await screen.findByLabelText('15')
+  fireEvent.click(count)
+  expect(count.checked).toBe(true)
   fireEvent.click(screen.getByText('Review setup'))
   fireEvent.click(screen.getByText('Generate questions'))
   expect(authenticatedRequest.mock.calls[1][1].body).toMatchObject({ count: 15, topics: ['Java'], category: 'mixed' })

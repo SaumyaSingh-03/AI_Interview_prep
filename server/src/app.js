@@ -7,6 +7,7 @@ import { handleError, HttpError } from './middleware/errors.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import { authRoutes } from './modules/auth/auth.routes.js'
 import { aiRoutes } from './modules/ai/ai.routes.js'
+import { avatarRouter } from './modules/users/avatar.js'
 import { userRouter } from './modules/users/user.routes.js'
 
 import { createAI } from './modules/ai/service.js'
@@ -35,6 +36,7 @@ export function createApp(config, ai = createAI(config?.ai ?? aiConfig({}))) {
 
   const security = [secureRequest(config), express.json({ limit: '16kb' }), cookieParser()]
   api.use('/api/v1/auth', security, authRoutes())
+  api.use('/api/v1/users/avatar', secureRequest(config), cookieParser(), avatarRouter)
   api.use('/api/v1/users', security, userRouter)
   api.use('/api/v1/ai', security, aiRoutes(config?.ai, ai))
   api.use('/api/v1/analytics', security, analyticsRouter)

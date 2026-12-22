@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { request } from '../../shared/api.js'
 
@@ -6,6 +6,8 @@ export function useSession() {
   const { pathname } = useLocation()
   const [initiallyProtected] = useState(() => !['/', '/login', '/register'].includes(pathname))
   const [user, setUser] = useState(null)
+  const milestones = useRef(null)
+  useEffect(() => { milestones.current = null }, [user?.id])
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
@@ -52,5 +54,5 @@ export function useSession() {
     setNotice(path === '/auth/password' ? 'Password changed. Sign in with your new password.' : '')
   }
 
-  return { user, loading, failed, retry, submit, notice, authenticatedRequest }
+  return { user, milestones, loading, failed, retry, submit, notice, authenticatedRequest }
 }
