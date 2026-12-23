@@ -1,6 +1,8 @@
 import mongoose from 'mongoose'
 import { levels, types, fullName, email } from './user.validators.js'
 
+import { resumeField } from './resume.js'
+
 const userSchema = new mongoose.Schema({
   fullName: { type: String, required: true, trim: true, validate: value => fullName.safeParse(value).success },
   email: {
@@ -10,6 +12,7 @@ const userSchema = new mongoose.Schema({
   passwordHash: { type: String, required: true, select: false, minlength: 60, maxlength: 60 },
   sessionVersion: { type: Number, default: 0, min: 0, select: false },
   weeklyGoal: { type: Number, default: 10, min: 1, max: 100 },
+  resume: { ...resumeField, select: false },
   avatar: { type: Buffer, select: false },
   avatarRevision: { type: String, default: null },
   targetRole: { type: String, trim: true, maxlength: 100, default: '' },

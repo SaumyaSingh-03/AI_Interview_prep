@@ -2,6 +2,10 @@
 
 The API uses one Mongoose connection per process, a pool of up to ten connections, five-second selection and connection timeouts and a ten-second socket timeout. Startup awaits both User.createIndexes() and Session.createIndexes() before listening. It does not drop indexes or reset records. Readiness reflects the driver connection state and can lag a network failure until the driver detects it.
 
+## Phase 5.5A additions
+
+The optional select-disabled users.resume field stores only a validated private profile under the current identity and session version. Unsetting it leaves existing interview records untouched. A resume interview retains a SHA-256 resumeDigest to compare retried creation requests and temporary approved resume excerpts until ready. Adaptive sessions add adaptive, pendingFollowUp, followUps (installed question IDs) and fallbackAt. Old records continue with adaptation off. No migration or new index. Back up before rollback and finish pending jobs on compatible code. Older code cannot honor these locks. See [retention rules](RESUME.md).
+
 ## users collection
 
 | Field | Storage and purpose |

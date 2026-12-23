@@ -18,6 +18,7 @@ export function finish(session, time, expired = false) {
   ensure(['active', 'paused'].includes(session.status))
   ensure(expired || (session.status === 'active' && session.answers.length === session.count))
   session.status = 'completed'
+  session.pendingFollowUp = undefined
   session.completedAt = time
   session.expired = expired
   session.draft = ''
@@ -50,6 +51,12 @@ export function recover(session, time) {
     session.failure = 'INTERRUPTED'
   }
   for (const answer of session.answers) {
-    if (answer.status === 'processing' && answer.lease <= time) answer.status = 'failed'
+    if (answer.status === 'processing' && answer.lease <= time) {
+      answer.status = 'failed'
+      if (session.pendingFollowUp && session.pendingFollowUp === answer.job) {
+        session.pendingFollowUp = undefined
+        session.fallbackAt = session.answers.length
+      }
+    }
   }
 }

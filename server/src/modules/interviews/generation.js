@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { HttpError } from '../../middleware/errors.js'
 import { versions } from '../ai/prompts.js'
 import { AIError } from '../ai/errors.js'
@@ -7,7 +7,7 @@ import { change } from './storage.js'
 import { ensure } from './state.js'
 
 const lease = () => new Date(Date.now() + 210000)
-const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+export const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 
 function nextBatch(doc) {
   const done = doc.questions.length
@@ -20,6 +20,7 @@ function nextBatch(doc) {
   return {
     targetRole: doc.targetRole, experienceLevel: doc.experienceLevel,
     technicalSkills: doc.skills.slice(0, 5), preparationGoals: doc.preparationGoals,
+    ...(doc.resume ? { resume: doc.resume } : {}),
     difficulty: doc.difficulty, category, offset, topics: doc.topics,
     previous: doc.questions.map(q => q.text),
     count: Math.min(5, (first ? technicalCount : doc.count) - done),
@@ -56,7 +57,10 @@ async function generate(doc, ai) {
       ensure(current.status === 'generating' && current.generationJob === job)
       current.questions.push(...batch)
       current.generationLease = lease()
-      if (current.questions.length === current.count) current.status = 'ready'
+      if (current.questions.length === current.count) {
+        current.status = 'ready'
+        current.resume = undefined
+      }
     })
   }
   return doc
@@ -65,16 +69,19 @@ async function generate(doc, ai) {
 export async function createSession(user, input, ai, config) {
   if (!user.onboardingComplete) throw new HttpError(422, 'PROFILE_REQUIRED', 'Save your preferences first.')
   const single = Boolean(input.topic)
+  const { resume, ...standard } = input
   const options = single ? {
     targetRole: user.targetRole, category: 'technical', topics: [input.topic],
     mode: 'guided', difficulty: input.difficulty, count: 1, minutes: 0, requestId: input.requestId,
-  } : input
+  } : standard
+  if (resume) options.resumeDigest = createHash('sha256').update(JSON.stringify(resume)).digest('hex')
   let doc
   try {
     doc = await Session.create({
-      ...options, owner: user.id, kind: single ? 'practice' : 'interview',
+      ...options, resume, owner: user.id, kind: single ? 'practice' : 'interview',
       title: single ? input.topic + ' practice' : options.targetRole + ' · ' + options.category,
-      skills: user.technicalSkills, experienceLevel: user.experienceLevel, preparationGoals: user.preparationGoals,
+      skills: resume ? options.topics : user.technicalSkills, experienceLevel: user.experienceLevel,
+      preparationGoals: resume ? 'Discuss the approved resume evidence' : user.preparationGoals,
       provider: config.provider, model: config.model, promptVersion: versions.questions,
       rubricVersion: versions.rubric, generationLease: lease(), generationJob: randomUUID(),
     })
@@ -82,6 +89,7 @@ export async function createSession(user, input, ai, config) {
     if (error.code !== 11000) throw error
     const existing = await Session.findOne({ owner: user.id, requestId: input.requestId })
     ensure(existing && existing.kind === (single ? 'practice' : 'interview') &&
+      existing.resumeDigest === options.resumeDigest && !!existing.adaptive === !!options.adaptive &&
       Object.entries(options).every(([key, value]) => JSON.stringify(existing[key]) === JSON.stringify(value)))
     return change(user.id, existing.id)
   }

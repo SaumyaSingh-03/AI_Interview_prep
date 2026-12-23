@@ -1,5 +1,9 @@
 # Security boundaries
 
+## Resume and model boundary
+
+Only explicitly reviewed excerpts can cross the document boundary. The worker never renders HTML, macros or PDF scripts. Its size, XML and time limits reduce risk but cannot guarantee isolation against parser defects. Keep dependencies current. Check [privacy, deletion and retention](RESUME.md) before changing storage. Protect personal data in backups. Treat model suggestions, quoted answer fragments and generated text as untrusted plain text. Resume questions must reuse a term from reviewed evidence. This lexical check cannot rule out factual errors or invented experience. Only server-configured, private local inference is supported.
+
 ## Private profile photos
 
 The browser sends only cropped RGB bytes. The authenticated write path validates a single fixed raster shape, encodes a new PNG and updates by owner and session version. No original upload, external host, filesystem or user filename enters storage. Restrict database and backup access, and keep the avatar endpoint out of shared caches. Only the visual theme is saved in localStorage.

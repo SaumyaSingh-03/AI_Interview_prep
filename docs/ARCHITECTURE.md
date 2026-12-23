@@ -65,6 +65,10 @@ The auth service uses bcryptjs at cost 12 with a 72-byte input cap. Unknown emai
 
 Logout increments the version for every session on that account and clears the cookie. Password changes check the old password and atomically update the hash and version before clearing the cookie. This requires a database read per protected request and deliberately provides global sign-out. Already rendered data in another open tab may remain visible until its next request or refresh.
 
+## Phase 5.5A
+
+New interview embeds the [resume editor](RESUME.md). A browser worker lazily loads document readers. Only allowlisted structured excerpts enter the existing user and interview endpoints. Generation and follow-ups share the versioned AI service. The session stores each eligible replacement atomically with the original answer's result. See [engine recovery](INTERVIEWS.md).
+
 ## Extension rules
 
 Add a feature directory when a real workflow needs it. Keep feature-specific views and state together. Promote repeated controls to shared UI, route API calls through the shared client and centralize session handling and error mapping there. Lazy-load heavy routes such as analytics.

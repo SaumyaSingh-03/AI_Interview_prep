@@ -8,6 +8,7 @@ export function summary(doc) {
   const skipped = doc.answers.filter(a => a.status === 'skipped').length
   return {
     id: String(doc._id), title, kind, status, category, mode, difficulty, minutes, topics, count,
+    adaptive: !!doc.adaptive, resumeBased: !!doc.resumeDigest,
     targetRole, createdAt, updatedAt, startedAt, deadline, completedAt, expired, provider,
     overall: status === 'completed' ? overall : null, position: doc.answers.length, skipped,
     answered: doc.answers.length - skipped,
@@ -33,7 +34,10 @@ export function details(doc) {
   const view = { ...summary(doc), serverTime: new Date(), failure: doc.failure }
   if (doc.status === 'active') {
     const question = doc.questions[doc.answers.length]
-    view.current = question ? visible(question) : null
+    view.preparing = !!doc.pendingFollowUp
+    view.current = question && !view.preparing ? visible(question) : null
+    view.followUp = !!question && doc.followUps.includes(question.id)
+    view.keptPlan = doc.fallbackAt === doc.answers.length
     view.draft = doc.draft
   }
   if (doc.status === 'completed' || doc.mode === 'guided') {
@@ -53,7 +57,7 @@ export function details(doc) {
 export async function performanceData(owner) {
   await refreshExpired(owner)
   const records = await Session.find({ owner })
-    .select('kind title category mode status topics targetRole count difficulty minutes provider rubricVersion ' +
+    .select('adaptive resumeDigest kind title category mode status topics targetRole count difficulty minutes provider rubricVersion ' +
       'createdAt updatedAt startedAt completedAt deadline expired overall questions.topic ' +
       'answers.status answers.submittedAt answers.feedback.overall')
     .sort({ updatedAt: -1, _id: -1 }).lean()
@@ -73,7 +77,7 @@ export async function list(owner, { kind, page, status, sort, category, search }
   }
   const order = sort === 'score' ? { overall: -1 } : { updatedAt: sort === 'recent' ? -1 : 1 }
   const [records, total] = await Promise.all([
-    Session.find(filter).select('-questions -draft -answers.text -answers.feedback')
+    Session.find(filter).select('-resume -questions -draft -answers.text -answers.feedback')
       .sort({ ...order, _id: -1 }).skip((page - 1) * 10).limit(10).lean(),
     Session.countDocuments(filter),
   ])

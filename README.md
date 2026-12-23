@@ -1,5 +1,7 @@
 # Rehearsal
 
+See [resume preparation and local AI setup](docs/RESUME.md) for reviewed PDF, DOCX and pasted input, optional adaptive follow-ups and Windows llama.cpp instructions. Simulation remains the default. No model is bundled.
+
 Rehearsal is a personal interview preparation platform. Create an account, set your preferences and practice a full interview or a single topic. Saved work, reports and progress are private to your account. The default mock provider uses scripted examples and cannot measure interview readiness.
 
 ## Run from the repository root

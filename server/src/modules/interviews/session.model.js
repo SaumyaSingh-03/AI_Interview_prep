@@ -1,3 +1,4 @@
+import { resumeField } from '../users/resume.js'
 import mongoose from 'mongoose'
 import { categories, levels, modes, states } from './contracts.js'
 
@@ -27,6 +28,8 @@ const schema = new Schema({
   minutes: { type: Number, default: 0, min: 0, max: 45 },
   provider: required, model: required, rubricVersion: required, promptVersion: required,
   status: { type: String, enum: states, default: 'generating' },
+  adaptive: Boolean, pendingFollowUp: String, followUps: [String], fallbackAt: Number,
+  resumeDigest: String, resume: resumeField,
   generationLease: Date, generationJob: String, failure: String,
   questions: { type: [question], validate: items => items.length <= 15 },
   answers: { type: [answer], validate: items =>

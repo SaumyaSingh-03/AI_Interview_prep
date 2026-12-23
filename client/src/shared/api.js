@@ -33,7 +33,7 @@ export async function request(path, { method = 'GET', body, signal, keepalive = 
   const generating = method === 'POST' && (['/interviews', '/interviews/practice'].includes(path) ||
     path.endsWith('/regenerate'))
   const evaluating = preview || (engine && /\/(submit|retry)$/.test(path))
-  const timeout = AbortSignal.timeout(generating ? 780000 : evaluating ? 190000 : path === '/health' ? 8000 : 15000)
+  const timeout = AbortSignal.timeout(generating ? 780000 : path.endsWith('/submit') ? 390000 : evaluating ? 190000 : path === '/health' ? 8000 : 15000)
   let response
   try {
     response = await fetch(origin + '/api/v1' + path, {
@@ -47,7 +47,10 @@ export async function request(path, { method = 'GET', body, signal, keepalive = 
   }
   if (response.status === 204 && ['/auth/logout', '/auth/password'].includes(path)) return
   const data = await response.json().catch(() => null)
-  if (!response.ok || !data || (!engine && (preview ? !data.mode : path !== '/health' && !data.user))) {
+  const valid = path === '/users/resume'
+    ? data?.resume === null || (Array.isArray(data?.resume?.projects) && Array.isArray(data?.resume?.skills))
+    : engine || (preview ? data?.mode : path === '/health' || data?.user)
+  if (!response.ok || !data || !valid) {
     const code = data?.error?.code
     const error = Error(Object.hasOwn(messages, code) ? messages[code] : 'Request failed. Please try again.')
     error.code = code

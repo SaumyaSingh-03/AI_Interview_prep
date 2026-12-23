@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { resume } from '../users/resume.js'
 import { AIError } from './errors.js'
 
 const text = max => z.string().trim().min(1).max(max)
@@ -8,6 +9,8 @@ export const selection = z.strictObject({
   category, difficulty, count: z.number().int().min(1).max(5).default(1),
 })
 export const settings = selection.extend({
+  resume: resume.optional(),
+  followUp: z.strictObject({ question: text(600), answer: text(3000) }).optional(),
   offset: z.number().int().min(0).max(14).optional(),
   topics: z.array(text(50)).min(1).max(5).optional(),
   previous: z.array(text(600)).max(14).optional(),
@@ -27,9 +30,21 @@ export const evaluationInput = z.strictObject({
   question: question.extend({ id: z.uuid() }), answer: submission.shape.answer,
 })
 
+// Require an actual term from the selected evidence. This checks grounding,
+// Factual accuracy still requires human review.
+function evidenceTerms(data) {
+  const ignored = new Set(['and', 'the', 'for', 'with', 'from', 'that', 'this', 'using', 'project', 'built'])
+  const words = text => text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}+#]+/gu) ?? []
+  const terms = Object.values(data).flat().flatMap(words).filter(word => word.length > 1 && !ignored.has(word))
+  const candidates = new Set(terms.length ? terms : Object.values(data).flat().flatMap(words))
+  return text => words(text).some(term => candidates.has(term))
+}
+
 export function questionContract(context) {
+  const grounded = context.resume && evidenceTerms(context.resume)
   return z.strictObject({
     questions: z.array(question.extend({
+      ...(grounded ? { text: text(600).refine(grounded) } : {}),
       category: z.literal(context.category), difficulty: z.literal(context.difficulty),
     })).length(context.count),
   })

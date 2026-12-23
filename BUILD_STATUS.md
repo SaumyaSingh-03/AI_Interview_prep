@@ -1,5 +1,19 @@
 # Build status
 
+## Phase 5.5A · Local AI, resume preparation and adaptive interviews
+
+Baseline on feature/advanced-ai-interviews passed npm.cmd run check with lint, 24 client tests, 40 server tests and Vite build. Phase 5 is present. Extend the existing loopback llama.cpp adapter. No local inference service or model detected. Live quality checks pending. Keep personal MongoDB and server/.env untouched.
+
+Checkpoint 1. Loopback configuration, optional saved profile, adaptive session guard, browser extraction and setup review implemented. Original 40 backend tests passed. Pending document and session regressions, Chrome checks, documentation and final build.
+
+Checkpoint 2. Focused synthetic extraction and review tests passed 4/4 after selecting the legacy PDF.js build for Node 22. The new adapter and ownership tests passed. The first adaptive test exposed mock dispatch treating follow-ups as evaluations. Dispatch corrected, regression confirmation pending.
+
+Checkpoint 3. Chrome parsed both synthetic PDF and DOCX. Added first-upload dependency optimization and explicit worker result types after reproducing a Vite reload and PDF readiness event. Found a successful resume save treated as an error by the shared response validator. Added a dedicated contract and regression test.
+
+Checkpoint 4. Seven targeted server checks passed including follow-up replacement, duplicate prevention, lease recovery, failure fallback, isolation and fake llama.cpp transport. Chrome at 360 px dark and 1366 px light verified file extraction, edit, exclusion, save, reload, delete, mock personalized generation, persisted follow-up, History, analytics, achievements, theme and avatar management with an isolated backend restart. Final verification below.
+
+Final npm.cmd run check passed ESLint, 29 React and document tests, 47 server tests (76 total, 0 failures) and production build. The app's main JavaScript is 96.36 kB gzip. The document worker and PDF.js chunks load separately. No service, key or model enabled. Real inference quality, structured output behavior with actual weights, factual accuracy and latency remain open. See [setup and synthetic verification matrix](docs/RESUME.md). Production rollout and Phase 5.5B remain outside this checkpoint. Chrome also passed against Vite preview of the production bundles, including both file formats, paste, save and delete, follow-up refresh and history. An initial anonymous session probe returned the expected 401. Chrome also logged an unattributed 404, with no failed app requests identified in the page response trace. Temporary preview, QA API, browser and isolated database were closed.
+
 ## Phase 5 · Premium UI and accessibility
 
 Baseline on feature/premium-ui passed lint, 16 React and 38 server tests and Vite build. Main JS 91.04 kB, practice JS 9.85 kB and CSS 5.54 kB gzip.
