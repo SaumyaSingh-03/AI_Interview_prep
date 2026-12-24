@@ -31,9 +31,9 @@
 - Grow unit, API integration, component and end-to-end coverage with features. Prioritize authentication, authorization, user isolation, creation, submission, evaluation, completion, resumption, progress math and error recovery.
 - Keep main stable. Use feature/ and fix/ branches, conventional commits and semantic versions (major breaking, minor additive, patch fixes). Tag only verified releases with permission. Never automatically push, merge, deploy or publish. Keep CI efficient and investigate failures.
 
-## Phase 5 and 5.5A boundaries
+## Release boundaries
 
-Phase 5 covers premium responsive UI, accessibility, dark mode, profile photos, weekly goals and activity achievements. Phase 5.5A adds browser resume extraction, reviewed private profiles, local inference configuration and optional adaptive follow-ups. Quality with a live model remains unverified. Phase 5.5B is reserved for voice, optional webcam, recording and opt-in leaderboards. Phase 6 covers integrated testing, security and privacy review, live AI verification, optimization, eligible free deployment, professional documentation and portfolio preparation. No later-phase implementation or deployment without a new request.
+Phase 5 covers premium responsive UI, accessibility, dark mode, profile photos, weekly goals and activity achievements. Phase 5.5A adds browser resume extraction, reviewed private profiles, local inference configuration and optional adaptive follow-ups. Quality with a live model remains unverified. Phase 6A freezes the implemented feature set for v1.0.0. Follow docs/RELEASE.md before publication. Voice, webcam, recording, speech analytics, leaderboards, collaboration and larger inference infrastructure are deferred. Do not implement future scope or publish without explicit permission.
 
 - Keep the public theme bootstrap synchronous. Only the appearance preference goes into localStorage. Verify dark, light, system, keyboard, reduced motion and narrow layouts. Keep the engineering preview development-only.
 - Preserve the avatar-only JSON limit, authenticated owner and sessionVersion predicate. Keep files and metadata on the client. Only validated fixed-length RGB pixels may be encoded into PNG by the server. Never include image bytes in account JSON or prompts.

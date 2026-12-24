@@ -27,3 +27,17 @@ playwright-report/
 
 .vscode/
 .idea/
+
+# Private documents, model weights and local QA artifacts
+*.pdf
+*.docx
+*.doc
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.har
+*.trace
+.qa/
+resumes/
+models-local/

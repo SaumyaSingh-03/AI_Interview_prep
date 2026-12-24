@@ -29,7 +29,7 @@ Only authenticated accounts may generate or evaluate. Ownership is derived from 
 
 - Development HTTP uses loopback only. Production requires an HTTPS client origin and a Secure cookie with the __Host- prefix. Keep VITE_API_ORIGIN empty with the same-origin proxy. Never expose secrets through frontend settings or logs.
 - Account writes require an exact Origin match, X-Rehearsal header and JSON. Verify production forwarding of Origin, Cookie and Set-Cookie including removal on logout. Check no-store responses and reject requests from unapproved origins.
-- Registration, login and password changes share 15 attempts per IP per 15 minutes, including successes. Counters are process-local and reset on restart. Express does not currently trust forwarded addresses. A reverse proxy can make unrelated clients share a limit. Verify the actual proxy path and trusted hops before changing that policy. Never trust arbitrary client-supplied forwarding headers.
+- Registration, login and password changes share 15 attempts per IP per 15 minutes, including successes. Counters are process-local and reset on restart. Express ignores forwarded addresses by default. Production can explicitly trust one verified hop with TRUST_PROXY_HOPS=1. A reverse proxy can make unrelated clients share a limit. Verify the actual proxy path and trusted hops before changing that policy. Never trust arbitrary client-supplied forwarding headers.
 - Keep real environment files, keys, database files, backups, logs and test reports outside Git. Check tracked and untracked paths before publishing. Use temporary isolated databases for automated checks.
 
 Production proxy, hosted database, recovery and CI verification remain open in the [deployment checklist](DEPLOYMENT.md).

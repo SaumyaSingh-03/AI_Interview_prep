@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 6A
+
+- Added an explicit favicon, optional same-origin static hosting with SPA refresh support and opt-in single-hop proxy configuration.
+- Protected local document and model artifacts, checked XP after evaluation retries and documented v1.0.0 release gates and interview preparation.
+
 ### Phase 5.5A
 
 - Added private, editable resume preparation in interview setup with browser-based PDF, DOCX and paste support, optional profile saving and selected project questions.

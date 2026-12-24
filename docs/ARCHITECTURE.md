@@ -1,5 +1,9 @@
 # Architecture
 
+## Release runtime
+
+Optional SERVE_CLIENT=true mounts client/dist in Express with an extensionless SPA fallback outside /api and /assets. Keep Vite for development. See [proxy and deployment gates](RELEASE.md). History is paginated ten rows at a time. Analytics projects selected fields but still scans the owner’s records. Measure this at scale before adding rollups.
+
 ## Phase 5 runtime
 
 See [appearance, photos and rewards](EXPERIENCE.md). The application shell selects public, sidebar or focused layouts. The development preview is excluded from production routing. Analytics derives achievements using the existing owner projection. Account photo reads use a protected revision URL. The photo write route checks authentication before its dedicated body parser.

@@ -4,6 +4,11 @@ export function readConfig(env) {
   const mode = env.NODE_ENV ?? 'development'
   if (!['development', 'production', 'test'].includes(mode)) throw Error('Invalid NODE_ENV')
   const production = mode === 'production'
+  const proxy = env.TRUST_PROXY_HOPS ?? '0'
+  if (!['0', '1'].includes(proxy) || (proxy === '1' && !production)) {
+    throw Error('TRUST_PROXY_HOPS must be 0 or, in production behind one verified proxy, 1.')
+  }
+  if (!['true', 'false'].includes(env.SERVE_CLIENT ?? 'false')) throw Error('Invalid SERVE_CLIENT')
   const port = Number(env.PORT ?? 3000)
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Invalid PORT')
 
@@ -26,7 +31,7 @@ export function readConfig(env) {
     throw Error('COOKIE_SECURE must be true in production and true or false locally.')
   }
   return {
-    ai: aiConfig(env),
+    ai: aiConfig(env), serveClient: env.SERVE_CLIENT === 'true', proxyHops: Number(proxy),
     host: production ? '0.0.0.0' : '127.0.0.1',
     origin, port, ttl, uri: env.MONGODB_URI, secret: env.JWT_SECRET,
     cookieName: production ? '__Host-rehearsal' : 'rehearsal',

@@ -2,7 +2,11 @@
 
 See [Windows llama.cpp and document setup](RESUME.md). AI_BASE_URL is server-only, with an optional numeric IPv4 loopback port for llama.cpp. Keep the runtime private. VITE_RESUME_MAX_MB is public. Serve the generated worker and PDF.js module chunks from the same origin with JavaScript MIME types. A hosted API cannot use the user's laptop model through loopback. No live hosted deployment has been verified.
 
-## Phase 4 release checks
+## Release candidate
+
+Use the [single-origin plan and checklist](RELEASE.md) as the primary option. Split hosting below is an alternative requiring end-to-end cookie and rewrite verification. TRUST_PROXY_HOPS defaults to zero. Only one verified production hop is supported.
+
+## Interview release checks
 
 Local development still uses the same environment and ports. The database user now needs index creation and normal read/write access to interviewsessions. No new service is required. See [engine](INTERVIEWS.md) for recovery behavior.
 

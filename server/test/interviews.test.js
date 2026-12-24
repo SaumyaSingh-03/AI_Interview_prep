@@ -147,7 +147,10 @@ test('practice keeps submitted text after evaluation failure and retries once', 
   assert.equal(result.overall, null)
   assert.equal(result.review[0].status, 'failed')
   assert.equal(result.review[0].failure, 'AI_UNAVAILABLE')
+  const xpBeforeRetry = (await call('analytics')).rewards.xp
   const retried = (await call(url + '/retry', { questionId })).session
+  assert.equal((await call('analytics')).rewards.xp, xpBeforeRetry)
+  assert.equal(retried.review.length, 1)
   assert.equal(retried.overall, 20)
   assert.equal(retried.review[0].failure, undefined)
   await call(url + '/retry', { questionId }, 409)
