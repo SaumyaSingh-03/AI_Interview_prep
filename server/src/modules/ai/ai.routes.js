@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { requireSession } from '../../middleware/session.js'
 import { HttpError } from '../../middleware/errors.js'
+import { resume } from '../users/resume.js'
 import { selection, submission } from './contracts.js'
 import { aiConfig } from './config.js'
 import { AIError } from './errors.js'
@@ -20,7 +21,11 @@ export function aiRoutes(config = aiConfig({}), service = createAI(config)) {
     message: { error: { code: 'AI_BUSY', message: 'Preview limit reached. Try again later.' } },
   }))
 
-  router.get('/mode', (_req, res) => res.json({ mode }))
+  router.get('/mode', async (_req, res) => res.json({ mode, available: await service.available?.() }))
+  router.post('/skills', async (req, res) => {
+    const skills = await service.extractSkills(resume.parse(req.body))
+    res.json({ mode, skills })
+  })
   router.post('/questions', async (req, res) => {
     const options = selection.parse(req.body)
     const { targetRole, experienceLevel, technicalSkills, preparationGoals, onboardingComplete } = req.user

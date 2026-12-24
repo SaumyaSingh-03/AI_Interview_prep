@@ -13,6 +13,7 @@ export function Review({ row, run, busy, reload }) {
     {status === 'unanswered' && <p>Time expired · Unanswered</p>}
     {status === 'failed' && <div role="alert">Answer saved. Evaluation failed.
       {row.failure === 'AI_DAILY_LIMIT' && ' Daily AI limit reached. Retry after midnight UTC.'}
+      {row.failure === 'AI_UNAVAILABLE' && ' Local AI is unavailable.'}
       {row.failure === 'AI_TIMEOUT' && ' The model timed out.'}
       {row.failure === 'AI_BUSY' && ' Wait for the model to become available.'}
       <button className="action ml-2" disabled={busy} onClick={() => run('retry', { questionId: question.id })}>Retry evaluation</button>

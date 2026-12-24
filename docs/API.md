@@ -49,9 +49,17 @@ User responses include weeklyGoal (default 10) and avatarRevision (nullable UUID
 
 Invalid input returns 400, oversized bodies 413, sign-in failures 401, CSRF failures 403 and throttling 429.
 
+## Resume profiles and model suggestions
+
+Authenticated GET /api/v1/users/resume returns { resume } with the current owner's private profile or null. POST replaces it with a strict JSON object and returns { resume }. DELETE accepts {} and returns { resume: null }. These actions share 30 requests per minute per owner. No query parameters. All account and CSRF rules apply.
+
+Required fields are summary (450 characters), experience (600), education (300), certifications (250), skills (up to 12 strings of 1–50 characters), projects (up to four strings of 2–500 characters). Empty sections are allowed but at least one must contain data. Likely sensitive text and common injected commands are rejected. Only structured fields are accepted. See [privacy and deletion](RESUME.md).
+
+Authenticated POST /api/v1/ai/skills accepts the same object for optional local skill suggestions and returns { mode, skills }. Mock mode rejects it with AI_CONFIG. GET /api/v1/ai/mode adds an optional boolean available for llama.cpp. Both share the AI rate limit.
+
 ## AI preview under /api/v1/ai
 
-All three routes require a current session. The write rules above also apply here. Every success returns 200 and includes mode (mock, ollama or llamacpp). All three share 12 requests per account per minute.
+All AI routes require a current session. The write rules above also apply here. Every success returns 200 and includes mode (mock, ollama or llamacpp). All AI routes share 12 requests per account per minute.
 
 | Route | Request | Response fields in addition to mode |
 | --- | --- | --- |
@@ -66,6 +74,8 @@ Feedback contains overall, technicalAccuracy, relevance, clarity and completenes
 Errors use the standard envelope. Additional responses include 404 AI_EXPIRED, 422 PROFILE_REQUIRED or AI_BLOCKED, 429 AI_BUSY or AI_DAILY_LIMIT, 502 AI_INVALID_OUTPUT, 503 AI_CONFIG or AI_UNAVAILABLE and 504 AI_TIMEOUT. See [AI limits and versions](AI.md).
 
 ## Interviews and practice under /api/v1/interviews
+
+POST / accepts additional optional adaptive (boolean) and resume (approved profile object as above). Practice does not accept them. Session summaries include resumeBased and adaptive. Active details include preparing, followUp and keptPlan. While preparing, current is null and the next slot is locked. Reload GET /:id to check progress. A new draft, submission or skip for a locked slot returns 409. The approved input, digest and job IDs are never returned.
 
 Require the session cookie and the same write protections as accounts, including a JSON body on DELETE. No query parameters except on the list. IDs in paths are lowercase 24-digit hex ObjectIds. requestId and questionId are UUIDs. All successes return 200. The per-account limit is 180 requests per minute with a shared sublimit of 40 for creation, regeneration, submission, skipping and retry.
 

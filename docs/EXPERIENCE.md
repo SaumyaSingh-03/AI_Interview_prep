@@ -8,6 +8,10 @@ styles.css defines semantic colors, measure, spacing, radii, typography, focus a
 
 Native controls support keyboard interaction. Escape closes the modal drawer. Radio choices use arrow keys. Add a chip with Enter or the Add button. Long answers and structures use details disclosures. On direct loads the first Tab reveals Skip to content. Route changes and question transitions move focus to new content. The trend plots up to ten recorded scores in completion order on a fixed 0–100 scale. Tab to or select a point for its timestamp (UTC), order and score. The dated list contains the same values. Reduced motion disables transitions and animations.
 
+## Interview preparation
+
+Choose Standard or My resume in New interview. [Review and edit](RESUME.md) the selected evidence before approving generation. Optional adaptive follow-ups keep the same total and difficulty. A locked question shows a progress control and a failed adaptation keeps the existing plan.
+
 ## Profile photos
 
 Choose a valid JPEG, PNG or WebP of up to 5 MiB, maximum 4096 pixels per side. The client checks MIME type, signatures and decoded dimensions. Use zoom and horizontal and vertical positioning on the preview. The browser resamples the crop onto a white background and sends only 160 × 160 RGB pixels after confirmation. No original bytes, EXIF data, filename or arbitrary URL is uploaded. The server accepts a fixed-size raster, compresses it into a metadata-free PNG using Node zlib and stores it on the owner document. Each save replaces the previous photo. Removing it restores initials. Storage is bounded to roughly 77 kB per avatar plus database overhead. See [contracts](API.md).

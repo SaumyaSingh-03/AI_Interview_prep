@@ -51,8 +51,48 @@ const extra = {
   ],
 }
 
+const projectQuestions = [
+  'How would you describe the architecture and the problem it addresses?',
+  'Which technology choices would you consider, and why?',
+  'What was your own contribution or learning goal?',
+  'What implementation challenge would you investigate first?',
+  'How would you reproduce and debug a failure?',
+  'If persistence were needed, how would you model the data?',
+  'Which edge cases would you test first?',
+  'How would you find and measure a bottleneck?',
+  'Which engineering tradeoff would you revisit?',
+  'What improvement would you prioritize next?',
+  'How would you explain the design to a new teammate?',
+  'What would change under a tighter resource budget?',
+  'How would you protect sensitive inputs?',
+  'What is the smallest useful prototype you could build?',
+  'How would you check that the solution meets its goals?',
+]
+
+function contextual(context, index, prompt, level) {
+  if (context.followUp) {
+    const fragment = context.followUp.answer.slice(0, 85).trim()
+    const probes = ['What does that mean in this context?', 'How would it work in practice?',
+      'What assumption might be missing?', 'What if the constraints changed?',
+      'How would you test that idea?', 'Which alternative did you consider?', 'What could go wrong?']
+    return 'You mentioned “' + fragment + '”. ' + probes[Math.floor((context.offset ?? 0) / 2) % probes.length]
+  }
+  if (context.resume) {
+    const { projects, skills, experience, education, summary, certifications } = context.resume
+    const anchors = projects.length ? projects : [...skills, experience, education, summary, certifications].filter(Boolean)
+    const anchor = anchors[index % anchors.length].slice(0, 105)
+    const ask = context.category === 'technical' ? projectQuestions[index] : prompt
+    const subject = '“' + anchor + '”'
+    const opening = ['Thinking about ' + subject + ', ', 'Consider ' + subject + '. ',
+      'With ' + subject + ' in mind, ', 'Let’s explore ' + subject + '. '][index % 4]
+    return opening + (index % 2 ? ask : ask.charAt(0).toLowerCase() + ask.slice(1)) + ' ' + level
+  }
+  const intro = index === 0 ? 'Imagine joining a team as a ' + context.targetRole + '. ' : ''
+  return intro + prompt + ' ' + level
+}
+
 function generate(context) {
-  const { targetRole, category, technicalSkills, difficulty, count, experienceLevel } = context
+  const { category, technicalSkills, difficulty, count } = context
   const level = { beginner: 'Use a simple example.', intermediate: 'Explain a trade-off.',
     advanced: 'Address scale, failure modes and trade-offs.' }[difficulty]
   return Array.from({ length: count }, (_, i) => {
@@ -78,7 +118,7 @@ function generate(context) {
       'How would you simplify an overly complex use of ' + skill + '?',
     ][index]] : [...topics[category], ...extra[category] ?? []][index]
     return {
-      text: targetRole + ' (' + experienceLevel + '): ' + prompt + ' ' + level,
+      text: contextual(context, index, prompt, level),
       category, difficulty, topic,
       expectedPoints: technical ? ['Explain the mechanism', 'Give a concrete use case'] :
         ['Describe the context', 'Explain your contribution and outcome'],
@@ -88,7 +128,9 @@ function generate(context) {
 }
 
 function evaluate({ category, answer }) {
-  const partial = answer.split(/\s+/).length < 10 || /not sure|don.t know|uncertain/i.test(answer)
+  // Two scripted examples, never a real quality judgment or a word-count reward.
+  const partial = !/\b(because|for example|measur\w*|test\w*|result\w*|therefore)\b/i.test(answer) ||
+    /not sure|don.t know|uncertain/i.test(answer)
   const technical = category === 'technical'
   return {
     technicalAccuracy: technical ? (partial ? 15 : 70) : null,
@@ -115,7 +157,7 @@ export function mockProvider(scenario = 'success') {
       if (scenario === 'invalid') return { text: '{' }
       if (scenario === 'empty') return { text: '' }
       const data = JSON.parse(messages[1].content)
-      const output = kind === 'questions' ? { questions: generate(data) } : evaluate(data)
+      const output = kind === 'questions' || kind === 'followUp' ? { questions: generate(data) } : evaluate(data)
       return { text: JSON.stringify(output) }
     },
   }

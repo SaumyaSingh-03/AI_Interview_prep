@@ -206,6 +206,53 @@ test('llama.cpp requires a dedicated token and isolates credentials from logs an
   assert.ok(!JSON.stringify(events).includes(key))
 })
 
+test('llama.cpp allows only a configured loopback origin and rejects unavailable or malformed replies', async () => {
+  const env = { AI_PROVIDER: 'llamacpp', AI_MODEL: 'local', AI_API_KEY: randomBytes(24).toString('hex'),
+    AI_BASE_URL: 'http://127.0.0.1:9090', AI_MAX_RETRIES: '0' }
+  for (const url of ['http://localhost:8080', 'http://127.0.0.1:88888', 'http://127.0.0.1:8080/path', 'https://example.org']) {
+    assert.throws(() => aiConfig({ ...env, AI_BASE_URL: url }))
+  }
+  assert.throws(() => aiConfig({ ...env, AI_MODEL: '' }))
+  const local = aiConfig(env)
+  const probe = llamaProvider(local, async (url, options) => {
+    assert.equal(url, env.AI_BASE_URL + '/health')
+    assert.equal(options.redirect, 'error')
+    assert.equal(options.headers, undefined)
+    return new Response('', { status: 200 })
+  })
+  assert.equal(await probe.available(), true)
+  assert.equal(await llamaProvider(local, async () => { throw Error() }).available(), false)
+  for (const [status, code] of [[503, 'AI_UNAVAILABLE'], [200, 'AI_INVALID_OUTPUT']]) {
+    const provider = llamaProvider(local, async url => {
+      assert.equal(url, env.AI_BASE_URL + '/v1/chat/completions')
+      return Response.json({ choices: [{ finish_reason: 'stop', message: { content: '{}' } }] }, { status })
+    })
+    await assert.rejects(make({ provider }, local).generateQuestions(context), { code })
+  }
+})
+
+test('resume questions must reference reviewed evidence and cannot use a role prefix', async () => {
+  const resume = { projects: ['Orbit - SQL'], skills: [], experience: '', education: '', summary: '', certifications: '' }
+  const input = { ...context, resume }
+  const [question] = await make().generateQuestions(input)
+  assert.match(question.text, /Orbit/)
+  assert.doesNotMatch(question.text, /^Developer \(student\):/)
+  const unrelated = await mockProvider().complete(questionPrompt(context), {})
+  assert.throws(() => parseOutput(unrelated.text, questionContract(input)), AIError)
+  const padded = await make().evaluateAnswer({ question, answer: 'empty '.repeat(100) })
+  assert.equal(padded.overall, 20)
+})
+
+test('local skill suggestions must appear in the supplied evidence', async () => {
+  const input = { projects: ['Atlas - SQL and React'], skills: [], experience: '', education: '', summary: '', certifications: '' }
+  const provider = { complete: async ({ messages }) => {
+    assert.ok(!messages[0].content.includes('Atlas'))
+    return { text: JSON.stringify({ skills: ['SQL', 'React', 'Python'] }) }
+  } }
+  assert.deepEqual(await make({ provider }, { provider: 'llamacpp' }).extractSkills(input), ['SQL', 'React'])
+  await assert.rejects(make().extractSkills(input), { code: 'AI_CONFIG' })
+})
+
 test('preview keys expire, reject other owners and keep answer points private', async () => {
   let time = 0
   const store = previewStore(() => time)

@@ -25,6 +25,12 @@ One document contains up to 15 questions, the private answer keys, ordered answe
 
 Generation uses the shared [AI service](AI.md) in batches of up to five. Mixed interviews start with half technical, rounded up, then behavioral. For 15 this means 5 + 3 technical and 5 + 2 behavioral. Prior text helps avoid paraphrases. Normalized duplicates fail the batch. Each valid batch is saved before requesting another. A retry resumes at the saved count. Opening a record never invokes a model. A saved provider, model or rubric mismatch blocks further AI work until restored.
 
+## Adaptive follow-ups
+
+When enabled, a non-skipped odd-numbered answer can replace the immediately following question if its category matches. This limits follow-ups to at most half the plan. The original question and answer text are user data. Evaluation criteria and feedback are excluded from the follow-up prompt. Model service limits apply to the additional call. No calls on skips, retries or reload.
+
+The durable answer claim locks the next question before any request. The lock uses a 410-second lease for the two sequential model calls. Reads omit that question and writes conflict. The final version-checked save installs a distinct validated question only for the owning job on an active, unchanged, undrafted slot. Failure, stale claims, pauses or expiry retain the plan. Recovery releases a stale lock, marks interrupted evaluation failed and allows explicit evaluation retry. Existing deadlines continue during inference. No score or activity formula changes.
+
 ## Durable answers and recovery
 
 ```mermaid

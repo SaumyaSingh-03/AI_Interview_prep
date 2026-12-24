@@ -32,6 +32,25 @@ button.suggest { background: transparent; color: var(--color-ink); border: 1px s
 .metrics dt svg { color: var(--color-rust); }
 .metrics dd { font: 480 clamp(2rem,3vw,3.2rem)/1 var(--font-serif); margin-top: .8rem; letter-spacing: -.05em; }
 .metrics > div:not(:first-child) { padding-left: 1.2rem; border-left: 1px solid var(--line); }
+.resume, .resume fieldset, .resume label { min-width: 0; }
+.resume { border-block: 1px solid var(--line); padding-block: 1.25rem; }
+.resume-drop {
+  display: grid;
+  justify-items: center;
+  gap: .45rem;
+  padding: 1.5rem 1rem;
+  background: var(--wash);
+  color: var(--color-sage);
+  border: 1px dashed currentColor;
+  border-radius: 1rem;
+  cursor: pointer;
+  text-align: center;
+}
+.resume-drop:focus-within { outline: var(--focus); outline-offset: 3px; }
+label.resume-toggle { display: flex; align-items: flex-start; gap: .7rem; cursor: pointer; }
+.resume-toggle input { flex: none; height: 1.2rem; width: 1.2rem; margin-top: .15rem; }
+.resume textarea { margin-top: .4rem; }
+
 .metrics, .week, .score-ring, .report-head, .plot { font-variant-numeric: tabular-nums; }
 .week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .2rem; margin-top: 1rem; }
 .week li { text-align: center; font-size: .875rem; color: var(--hint); }

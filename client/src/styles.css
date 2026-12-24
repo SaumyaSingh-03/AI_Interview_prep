@@ -78,7 +78,7 @@ button, a, input, select, textarea { transition: color var(--fast), background v
 button:disabled { cursor: default; color: var(--hint); background: var(--line); }
 button:active:not(:disabled), .primary:active { transform: translateY(1px); }
 em { color: var(--color-rust); }
-:is(input:not([type=radio],[type=range],[type=file]), select, textarea) {
+:is(input:not([type=radio],[type=range],[type=file],[type=checkbox]), select, textarea) {
   background: var(--surface); color: var(--color-ink); border: 1px solid var(--field); border-radius: 10px;
   padding: .73rem .85rem; width: 100%; font-weight: 400; min-width: 0; font-size: 1rem;
 }

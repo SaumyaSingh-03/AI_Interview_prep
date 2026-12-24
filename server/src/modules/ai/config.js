@@ -19,6 +19,11 @@ export function aiConfig(env) {
   if (!model || !/^[a-zA-Z0-9][\w./:-]{0,99}$/.test(model) || /cloud/i.test(model)) {
     throw Error('Set AI_MODEL to an installed local model. Cloud models are disabled.')
   }
+  const baseUrl = env.AI_BASE_URL?.trim() || 'http://127.0.0.1:8080'
+  if ((env.AI_BASE_URL?.trim() && provider !== 'llamacpp') ||
+      !/^http:\/\/127\.0\.0\.1:[1-9]\d{3,4}$/.test(baseUrl) || Number(baseUrl.split(':').at(-1)) > 65535) {
+    throw Error('AI_BASE_URL is only for llama.cpp. Use http://127.0.0.1:8080 or another local port.')
+  }
   const apiKey = env.AI_API_KEY?.trim()
   if (provider === 'llamacpp') {
     if (!apiKey || !/^[!-~]{16,256}$/.test(apiKey) || apiKey === model) {
@@ -31,7 +36,7 @@ export function aiConfig(env) {
     throw Error('Tests and CI require AI_PROVIDER=mock.')
   }
   return {
-    provider, model, apiKey,
+    provider, model, apiKey, baseUrl,
     timeout: settings.AI_REQUEST_TIMEOUT_MS,
     retries: settings.AI_MAX_RETRIES,
     outputTokens: settings.AI_MAX_OUTPUT_TOKENS,

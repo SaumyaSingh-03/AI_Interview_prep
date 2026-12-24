@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { resume } from '../users/resume.js'
 import { settings, evaluationInput, parseOutput } from './contracts.js'
-import { questionPrompt, evaluationPrompt, summarize } from './prompts.js'
+import { questionPrompt, evaluationPrompt, skillPrompt, summarize } from './prompts.js'
 import { createProvider } from './providers/index.js'
 import { AIError } from './errors.js'
 
@@ -79,6 +80,14 @@ export function createAI(config, {
   }
 
   return {
+    available: provider.available,
+    async extractSkills(input) {
+      if (config.provider === 'mock') throw new AIError('CONFIG')
+      const data = resume.parse(input)
+      const output = await run(skillPrompt(data), 'resume')
+      const evidence = Object.values(data).flat().join('\n').toLowerCase()
+      return output.skills.filter(skill => evidence.includes(skill.toLowerCase()))
+    },
     async generateQuestions(input) {
       const data = settings.parse(input)
       const output = await run(questionPrompt(data), data.category)

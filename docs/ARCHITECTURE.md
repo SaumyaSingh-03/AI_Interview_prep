@@ -1,5 +1,9 @@
 # Architecture
 
+## Release runtime
+
+Optional SERVE_CLIENT=true mounts client/dist in Express with an extensionless SPA fallback outside /api and /assets. Keep Vite for development. See [proxy and deployment gates](RELEASE.md). History is paginated ten rows at a time. Analytics projects selected fields but still scans the owner’s records. Measure this at scale before adding rollups.
+
 ## Phase 5 runtime
 
 See [appearance, photos and rewards](EXPERIENCE.md). The application shell selects public, sidebar or focused layouts. The development preview is excluded from production routing. Analytics derives achievements using the existing owner projection. Account photo reads use a protected revision URL. The photo write route checks authentication before its dedicated body parser.
@@ -64,6 +68,10 @@ The startup module validates configuration, connects once, ensures indexes and s
 The auth service uses bcryptjs at cost 12 with a 72-byte input cap. Unknown email still triggers a hash comparison. HS256 JWTs contain the user ID, session version, issuer, audience and expiry. requireSession verifies the signature and claims, then retrieves the matching user by ID and version. Public serialization lists fields explicitly. The users service owns database operations. Updates check the same identity atomically.
 
 Logout increments the version for every session on that account and clears the cookie. Password changes check the old password and atomically update the hash and version before clearing the cookie. This requires a database read per protected request and deliberately provides global sign-out. Already rendered data in another open tab may remain visible until its next request or refresh.
+
+## Phase 5.5A
+
+New interview embeds the [resume editor](RESUME.md). A browser worker lazily loads document readers. Only allowlisted structured excerpts enter the existing user and interview endpoints. Generation and follow-ups share the versioned AI service. The session stores each eligible replacement atomically with the original answer's result. See [engine recovery](INTERVIEWS.md).
 
 ## Extension rules
 

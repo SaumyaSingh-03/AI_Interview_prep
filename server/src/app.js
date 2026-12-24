@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+import { existsSync } from 'node:fs'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -19,12 +21,31 @@ export function createApp(config, ai = createAI(config?.ai ?? aiConfig({}))) {
   const api = express()
   api.locals.config = config
   api.disable('x-powered-by')
-  api.use(helmet())
+  if (config?.proxyHops === 1) api.set('trust proxy', 1)
+  api.use(helmet(config?.serveClient && !config.cookie.secure ? {
+    strictTransportSecurity: false,
+    contentSecurityPolicy: { directives: {
+      'upgrade-insecure-requests': null,
+    } },
+  } : {}))
   api.use(cors({
     origin: config?.origin ?? false, credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE'], allowedHeaders: ['Content-Type', 'X-Rehearsal'],
   }))
   api.use('/api/v1/health', healthRouter)
+  if (config?.serveClient) {
+    const dist = fileURLToPath(new URL('../../client/dist/', import.meta.url))
+    if (!existsSync(dist + 'index.html')) throw Error('Run npm run build before serving the client.')
+    const files = express.static(dist, { index: false, redirect: false })
+    api.use((req, res, next) => {
+      if (/^\/api(?:\/|$)/i.test(req.path)) return next()
+      files(req, res, next)
+    })
+    api.get(/^\/(?!api(?:\/|$)|assets(?:\/|$))[^.]*$/i, (req, res, next) => {
+      if (!req.accepts('html')) return next()
+      res.sendFile(dist + 'index.html')
+    })
+  }
   api.use((_req, res, next) => {
     res.set('Cache-Control', 'no-store')
     next()

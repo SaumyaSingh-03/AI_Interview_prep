@@ -1,5 +1,9 @@
 # Security boundaries
 
+## Resume and model boundary
+
+Only explicitly reviewed excerpts can cross the document boundary. The worker never renders HTML, macros or PDF scripts. Its size, XML and time limits reduce risk but cannot guarantee isolation against parser defects. Keep dependencies current. Check [privacy, deletion and retention](RESUME.md) before changing storage. Protect personal data in backups. Treat model suggestions, quoted answer fragments and generated text as untrusted plain text. Resume questions must reuse a term from reviewed evidence. This lexical check cannot rule out factual errors or invented experience. Only server-configured, private local inference is supported.
+
 ## Private profile photos
 
 The browser sends only cropped RGB bytes. The authenticated write path validates a single fixed raster shape, encodes a new PNG and updates by owner and session version. No original upload, external host, filesystem or user filename enters storage. Restrict database and backup access, and keep the avatar endpoint out of shared caches. Only the visual theme is saved in localStorage.
@@ -25,7 +29,7 @@ Only authenticated accounts may generate or evaluate. Ownership is derived from 
 
 - Development HTTP uses loopback only. Production requires an HTTPS client origin and a Secure cookie with the __Host- prefix. Keep VITE_API_ORIGIN empty with the same-origin proxy. Never expose secrets through frontend settings or logs.
 - Account writes require an exact Origin match, X-Rehearsal header and JSON. Verify production forwarding of Origin, Cookie and Set-Cookie including removal on logout. Check no-store responses and reject requests from unapproved origins.
-- Registration, login and password changes share 15 attempts per IP per 15 minutes, including successes. Counters are process-local and reset on restart. Express does not currently trust forwarded addresses. A reverse proxy can make unrelated clients share a limit. Verify the actual proxy path and trusted hops before changing that policy. Never trust arbitrary client-supplied forwarding headers.
+- Registration, login and password changes share 15 attempts per IP per 15 minutes, including successes. Counters are process-local and reset on restart. Express ignores forwarded addresses by default. Production can explicitly trust one verified hop with TRUST_PROXY_HOPS=1. A reverse proxy can make unrelated clients share a limit. Verify the actual proxy path and trusted hops before changing that policy. Never trust arbitrary client-supplied forwarding headers.
 - Keep real environment files, keys, database files, backups, logs and test reports outside Git. Check tracked and untracked paths before publishing. Use temporary isolated databases for automated checks.
 
 Production proxy, hosted database, recovery and CI verification remain open in the [deployment checklist](DEPLOYMENT.md).

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 6A
+
+- Added an explicit favicon, optional same-origin static hosting with SPA refresh support and opt-in single-hop proxy configuration.
+- Protected local document and model artifacts, checked XP after evaluation retries and documented v1.0.0 release gates and interview preparation.
+
+### Phase 5.5A
+
+- Added private, editable resume preparation in interview setup with browser-based PDF, DOCX and paste support, optional profile saving and selected project questions.
+- Added fixed-length adaptive follow-ups with recovery. Updated prompts and local llama.cpp configuration. Live inference requires a separately provisioned model.
+
 ### Phase 5
 
 - Preserved first-Tab access to Skip to content on direct loads. Weekly goals show the full total and surplus. Analytics now has readable scale labels and keyboard-selectable scores with UTC timestamps.

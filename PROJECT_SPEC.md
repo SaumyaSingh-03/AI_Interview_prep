@@ -18,7 +18,7 @@ See [engine rules](docs/INTERVIEWS.md) for the scoring, UTC activity, provider i
 
 ## Expanded roadmap and acceptance
 
-Phase 5 covers premium responsive UI, accessibility, dark mode, profile photos, weekly goals and activity achievements. Phase 5.5 is planned for eligible free-tier live AI integration, resume parsing and resume-based questions, voice interviews, optional webcam interviews, opt-in leaderboards and adaptive questions. Phase 6 covers integrated testing, security and privacy review, live AI verification, optimization, eligible free deployment, professional documentation and portfolio preparation. No later-phase implementation or deployment without a new request.
+Phase 5 covers premium responsive UI, accessibility, dark mode, profile photos, weekly goals and activity achievements. Phase 5.5A adds browser resume extraction, reviewed private profiles, local inference configuration and optional adaptive follow-ups. Quality with a live model remains unverified. Phase 6A freezes the implemented feature set for v1.0.0. Follow docs/RELEASE.md before publication. Voice, webcam, recording, speech analytics, leaderboards, collaboration and larger inference infrastructure are deferred. Do not implement future scope or publish without explicit permission.
 
 People can choose system, dark or light appearance per browser, use keyboard navigation and a compact interview view, manage a private cropped photo with initials fallback, and set an answer target for the UTC week. Show real saved activity with level and badge progress. Refreshes, evaluation retries and completion replay cannot award additional XP. Explain what counted, independent of score and AI provider. Keep private preparation data out of public rankings.
 

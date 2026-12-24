@@ -31,13 +31,16 @@
 - Grow unit, API integration, component and end-to-end coverage with features. Prioritize authentication, authorization, user isolation, creation, submission, evaluation, completion, resumption, progress math and error recovery.
 - Keep main stable. Use feature/ and fix/ branches, conventional commits and semantic versions (major breaking, minor additive, patch fixes). Tag only verified releases with permission. Never automatically push, merge, deploy or publish. Keep CI efficient and investigate failures.
 
-## Phase 5 boundaries
+## Release boundaries
 
-Phase 5 covers premium responsive UI, accessibility, dark mode, profile photos, weekly goals and activity achievements. Phase 5.5 is planned for eligible free-tier live AI integration, resume parsing and resume-based questions, voice interviews, optional webcam interviews, opt-in leaderboards and adaptive questions. Phase 6 covers integrated testing, security and privacy review, live AI verification, optimization, eligible free deployment, professional documentation and portfolio preparation. No later-phase implementation or deployment without a new request.
+Phase 5 covers premium responsive UI, accessibility, dark mode, profile photos, weekly goals and activity achievements. Phase 5.5A adds browser resume extraction, reviewed private profiles, local inference configuration and optional adaptive follow-ups. Quality with a live model remains unverified. Phase 6A freezes the implemented feature set for v1.0.0. Follow docs/RELEASE.md before publication. Voice, webcam, recording, speech analytics, leaderboards, collaboration and larger inference infrastructure are deferred. Do not implement future scope or publish without explicit permission.
 
 - Keep the public theme bootstrap synchronous. Only the appearance preference goes into localStorage. Verify dark, light, system, keyboard, reduced motion and narrow layouts. Keep the engineering preview development-only.
 - Preserve the avatar-only JSON limit, authenticated owner and sessionVersion predicate. Keep files and metadata on the client. Only validated fixed-length RGB pixels may be encoded into PNG by the server. Never include image bytes in account JSON or prompts.
 - XP, milestones and badges reflect saved activity. Recompute them from the owner's records and test retries, deletion and Monday UTC rollover. Never accept reward counts in writes or use simulated scores for achievements. See docs/EXPERIENCE.md.
+
+- Read docs/RESUME.md. Keep original files in the disposable client worker. Require explicit profile save and separate approval of interview context. Do not expose resume fields through account, session or analytics serializers. Preserve the pending follow-up guard, lease recovery and same-category fixed question slots.
+- Keep llama.cpp strictly on numeric IPv4 loopback with redirects disabled. Never infer quality from a health check, mock output or HTTP double.
 
 ## AI invariants
 

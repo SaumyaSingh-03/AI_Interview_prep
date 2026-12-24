@@ -85,6 +85,8 @@ function Editor({ item, request, run, busy }) {
 
   return <>
     <div className="actions"><span className="pill">{question.topic}</span><span className="muted">{question.category} · {question.difficulty}</span></div>
+    {item.followUp && <p className="eyebrow mt-3">Follow-up</p>}
+    {item.keptPlan && <p role="status" className="muted">Follow-up unavailable. Continuing the original plan.</p>}
     <h2 className="question reveal">{question.text}</h2>
     <label className="grid gap-2 font-semibold">Your answer
       <textarea className="editor" rows={7} name="answer" maxLength={3000} disabled={busy}
@@ -150,7 +152,7 @@ export default function Workspace({ session }) {
     <div className="actions justify-between"><Provider mode={item.provider} />
       {item.deadline && item.status !== 'completed' && <Countdown item={item} reload={resource.reload} />}</div>
     <h1 className="display mt-4">{item.kind === 'practice' ? item.title : item.targetRole}</h1>
-    <p className="muted py-3">{item.kind === 'practice' ? item.targetRole : item.category} · {item.mode === 'guided' ? 'Guided practice' : 'Mock interview'} · {item.difficulty}</p>
+    <p className="muted py-3">{item.kind === 'practice' ? item.targetRole : item.category} · {item.mode === 'guided' ? 'Guided practice' : 'Mock interview'} · {item.difficulty}{item.resumeBased && ' · Resume'}{item.adaptive && ' · Adaptive'}</p>
     {item.status !== 'completed' && <>
       <progress max={item.count} value={item.position} aria-label="Questions finished" />
       <p className="eyebrow mt-4" aria-live="polite">{item.status === 'active' && item.current && !review
@@ -162,6 +164,8 @@ export default function Workspace({ session }) {
       {item.status === 'generating' && <p>Generation in progress. <button className="action" onClick={resource.reload}>Check progress</button></p>}
       {item.status === 'failed' && <>
         <p className="mb-4" role="alert">{item.failure === 'AI_DAILY_LIMIT' ? 'Daily AI limit reached. Try again tomorrow.' :
+          item.failure === 'AI_UNAVAILABLE' ? 'Local AI unavailable. Start the configured model and retry.' :
+          item.failure === 'AI_TIMEOUT' ? 'The local model took too long. Try again.' :
           'Generation stopped. Your saved questions are safe.'}</p>
         {button('regenerate', 'Retry generation')}
       </>}
@@ -172,7 +176,9 @@ export default function Workspace({ session }) {
         {item.status === 'paused' ? button('resume', 'Resume interview') :
           button('start', item.kind === 'practice' ? 'Start practice' : 'Begin interview')}
       </>}
-      {item.status === 'active' && (review ? <>
+      {item.status === 'active' && (item.preparing ?
+        <p role="status">Answer saved. Preparing your next question… <button className="action" onClick={resource.reload}>Check progress</button></p> :
+        review ? <>
         <h2 className="section-heading">Answer review</h2>
         <Review row={item.review.at(-1)} run={run} busy={busy} reload={resource.reload} />
         <button disabled={busy} className="primary mt-6" onClick={() => setReview(false)}>

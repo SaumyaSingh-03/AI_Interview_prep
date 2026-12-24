@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { AIError } from '../ai/errors.js'
+import { canAdapt, propose } from './adaptive.js'
 import { sameProvider } from './generation.js'
 import { change } from './storage.js'
 import { ensure, scoreSession, finish } from './state.js'
 
 function current(session, questionId) {
-  ensure(session.status === 'active' && session.questions[session.answers.length]?.id === questionId)
+  ensure(session.status === 'active' && !session.pendingFollowUp && session.questions[session.answers.length]?.id === questionId)
 }
 
 export function saveDraft(owner, id, input) {
@@ -33,6 +34,10 @@ export async function record(owner, id, input, operation, ai, config) {
       questionId: input.questionId, submittedAt: time,
       ...(skip ? { status: 'skipped' } : { ...claim, text: input.answer }),
     })
+    if (!skip && canAdapt(session)) {
+      session.pendingFollowUp = job
+      session.answers.at(-1).lease = new Date(+time + 410000)
+    }
     session.draft = ''
     if (session.kind === 'practice') finish(session, time)
   })
@@ -48,9 +53,20 @@ export async function record(owner, id, input, operation, ai, config) {
     if (!(error instanceof AIError)) throw error
     failure = error.code
   }
+  const candidate = feedback && doc.pendingFollowUp === job && (!doc.deadline || doc.deadline > Date.now())
+    ? await propose(doc, saved, ai) : null
   return change(owner, id, session => {
     const answer = session.answers.find(a => a.job === job)
     if (!answer || answer.status !== 'processing') return
+    if (session.pendingFollowUp === job) {
+      session.pendingFollowUp = undefined
+      const index = session.answers.length
+      if (candidate && session.status === 'active' && !session.draft &&
+          session.questions[index]?.id === doc.questions[index]?.id) {
+        session.questions.set(index, candidate)
+        session.followUps.push(candidate.id)
+      } else if (session.status === 'active') session.fallbackAt = index
+    }
     answer.status = feedback ? 'evaluated' : 'failed'
     answer.feedback = feedback
     answer.failure = failure
