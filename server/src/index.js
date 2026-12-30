@@ -1,6 +1,7 @@
 import { once } from 'node:events'
 import { createApp } from './app.js'
 import { readConfig } from './config/env.js'
+import { startupDiagnostic } from './config/startup.js'
 import { connectDatabase, disconnectDatabase } from './config/database.js'
 
 let server
@@ -22,14 +23,22 @@ async function start() {
     process.exitCode = 1
     return
   }
+  let stage = 'Database initialization'
   try {
     await connectDatabase(config.uri)
-    server = createApp(config).listen(config.port, config.host)
+    stage = 'Express configuration'
+    const app = createApp(config)
+    stage = 'HTTP listener'
+    server = app.listen(config.port, config.host)
     await once(server, 'listening')
-    console.log('Rehearsal API ready on port', config.port)
+    console.log('Rehearsal API ready')
     process.once('SIGINT', stop)
     process.once('SIGTERM', stop)
   } catch (error) {
+    if ((process.env.NODE_ENV ?? 'development') === 'development') {
+      console.error(error.diagnostic ?? startupDiagnostic(stage, error))
+      if (error.diagnostic) console.error('Check network stability, Atlas IP access and database grants. Restart the dev command after correcting the issue.')
+    }
     console.error(error.code === 'EADDRINUSE' ? 'PORT is already in use. Check existing processes.' :
       'Startup failed. Check MongoDB service, MONGODB_URI, network access, unique email index and PORT.')
     process.exitCode = 1

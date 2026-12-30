@@ -1,5 +1,11 @@
 # Build status
 
+## Phase 6B · Atlas startup
+
+Frontend startup follow-up. Added bounded session restoration only. On temporary ports with the root dev scripts, Atlas cold start reached direct and proxied readiness (200) and an anonymous check returned 401. In a separate isolated MongoDB test with a synthetic cookie and delayed backend, the open Chrome tab restored the profile after four proxy 500s and one 200. No manual retry. Original listeners preserved. npm run check passed lint, 33 client and 51 server tests and the production build.
+
+Recovered the development diagnostics. One stranded npm tree had Vite and an idle watcher without an API child. Stopped only that confirmed tree. Six short-budget probes failed before indexes with network timeout or server selection errors including ECONNRESET. SRV and TXT resolved. A longer-budget connection plus indexes took 8.739 seconds. Added SRV-only startup budgets and one selective retry. Pending workflow restarts, synthetic QA and final checks.
+
 ## Phase 6A · v1.0.0 candidate
 
 Feature freeze on feature/advanced-ai-interviews at 8d3a0de. Baseline npm run check passed 29 client and 47 server tests, ESLint and Vite. npm audit returned zero advisories and npm ci --dry-run accepted the lock. Chrome network log and Vite preview both confirmed a missing /favicon.ico. Single-origin hosting and final verification in progress.

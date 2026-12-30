@@ -1,6 +1,14 @@
 # Database
 
-The API uses one Mongoose connection per process, a pool of up to ten connections, five-second selection and connection timeouts and a ten-second socket timeout. Startup awaits both User.createIndexes() and Session.createIndexes() before listening. It does not drop indexes or reset records. Readiness reflects the driver connection state and can lag a network failure until the driver detects it.
+The API uses one Mongoose connection per process, up to ten pooled connections and a ten-second socket timeout. Standard URIs keep five-second selection and connection budgets. SRV URIs use 20 seconds for server selection and 12 seconds per connection. One fresh connection attempt after a one-second delay is allowed for selected transient network and DNS failures. These budgets exclude initial DNS discovery and index work. Authentication and index errors do not trigger application retries.
+
+Startup awaits both User.createIndexes() and Session.createIndexes() before listening. It does not drop indexes or reset records. Readiness reflects the driver connection state and can lag a network failure until the driver detects it.
+
+## Startup triage
+
+Start one root npm.cmd run dev. Wait for the API ready message. If startup fails, Node watch may stay alive waiting for edits alongside Vite. Stop that workflow with Ctrl+C before retrying. Check both ports with Get-NetTCPConnection -State Listen -LocalPort 3000,5173. A Vite proxy failure can simply mean there is no backend listener. EADDRINUSE instead means the bind failed. Never stop unrelated processes.
+
+Development diagnostics report the failing stage and allowlisted codes only. querySrv or queryTxt failures call for checking the active DNS resolver and network. ECONNRESET or a TLS network error calls for checking the network path and cluster state. In Atlas Network Access confirm the current authorized egress IP is listed. Preserve TLS and restrictive access rules. Check database grants if code 13 occurs and credentials if code 18 occurs. Never paste full driver errors or connection details into logs. Test direct and proxied /api/v1/ready separately.
 
 ## Phase 5.5A additions
 

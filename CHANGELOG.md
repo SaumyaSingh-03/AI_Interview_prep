@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 6B
+
+- Added a bounded initial session check with accessible startup feedback, automatic recovery from temporary proxy failures and manual retry after exhaustion.
+
+- Added sanitized development startup diagnostics, longer SRV connection budgets and one bounded retry for selected transient failures. Standard URI timeouts, index requirements, authentication and ports are unchanged.
+
 ### Phase 6A
 
 - Added an explicit favicon, optional same-origin static hosting with SPA refresh support and opt-in single-hop proxy configuration.
