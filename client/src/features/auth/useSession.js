@@ -2,6 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { request } from '../../shared/api.js'
 
+// Vite can return a plain 500 before Express has opened its listener.
+const transient = new Set([0, 408, 500, 502, 503, 504])
+const delays = [1000, 2000, 4000, 5000, 5000, 5000, 5000, 5000, 5000]
+
 export function useSession() {
   const { pathname } = useLocation()
   const [initiallyProtected] = useState(() => !['/', '/login', '/register'].includes(pathname))
@@ -9,28 +13,55 @@ export function useSession() {
   const milestones = useRef(null)
   useEffect(() => { milestones.current = null }, [user?.id])
   const [notice, setNotice] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
+  const [status, setStatus] = useState('checking')
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-    request('/auth/me', { signal }).then(data => {
-      if (!signal.aborted) setUser(data.user)
-    }).catch(error => {
+    let timer
+    let retries = 0
+    const deadline = setTimeout(() => {
+      clearTimeout(timer)
+      controller.abort()
+      setStatus('failed')
+    }, 40000)
+
+    async function restore() {
       if (signal.aborted) return
-      if (error.code !== 'SESSION_INVALID') setFailed(true)
-      else if (initiallyProtected) setNotice('Please sign in to access your account.')
-    }).finally(() => {
-      if (!signal.aborted) setLoading(false)
-    })
-    return () => controller.abort()
+      try {
+        const data = await request('/auth/me', { signal })
+        if (signal.aborted) return
+        setUser(data.user)
+      } catch (error) {
+        if (signal.aborted) return
+        if (error.status === 401 || error.code === 'SESSION_INVALID') {
+          if (initiallyProtected) setNotice('Please sign in to access your account.')
+        } else if (transient.has(error.status) && retries < delays.length) {
+          if (!retries) setStatus('waiting')
+          timer = setTimeout(restore, delays[retries++])
+          return
+        } else {
+          clearTimeout(deadline)
+          setStatus('failed')
+          return
+        }
+      }
+      clearTimeout(deadline)
+      setStatus('done')
+    }
+
+    // StrictMode cleans up its first mount before this microtask runs.
+    Promise.resolve().then(restore)
+    return () => {
+      clearTimeout(timer)
+      clearTimeout(deadline)
+      controller.abort()
+    }
   }, [attempt, initiallyProtected])
 
   function retry() {
-    setFailed(false)
-    setLoading(true)
+    setStatus('checking')
     setAttempt(value => value + 1)
   }
 
@@ -54,5 +85,6 @@ export function useSession() {
     setNotice(path === '/auth/password' ? 'Password changed. Sign in with your new password.' : '')
   }
 
-  return { user, milestones, loading, failed, retry, submit, notice, authenticatedRequest }
+  return { user, milestones, loading: status === 'checking' || status === 'waiting',
+    waiting: status === 'waiting', failed: status === 'failed', retry, submit, notice, authenticatedRequest }
 }

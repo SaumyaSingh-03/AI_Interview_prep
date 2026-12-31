@@ -61,6 +61,8 @@ Development uses a persistent MongoDB service. Automated account tests use a dis
 
 ## Account boundaries
 
+On mount, useSession checks GET /auth/me before resolving protected routes. Only this check backs off on transport errors, 408, 500 (including Vite proxy errors), 502, 503 and 504. Waits are 1, 2, 4 and then 5 seconds, up to ten total attempts or 40 seconds per cycle. A 401 ends the check as signed out. Other failures stop automatic attempts. Manual Retry starts another bounded cycle. Unmount and timeout cancel pending work. The shared API client reports HTTP status and never replays writes.
+
 React Router protects /profile and /password. The shell owns one useSession instance. Its initial /auth/me request resolves before protected content appears. The browser handles cookie transport. The request helper includes credentials, adds the write header and maps server errors to safe copy. Session invalidation clears account state on the next protected request. The default session lifetime is two hours from issue. Activity does not extend it. There is no polling, refresh token or persistent JavaScript storage of authentication data. Only the visual theme is saved in localStorage.
 
 The startup module validates configuration, connects once, ensures indexes and starts Express. SIGINT and SIGTERM stop accepting requests and close Mongoose. The app factory supports separate HTTP listeners in tests. Helmet, credentialed CORS, no-store responses and write checks wrap the account routes. A process-local IP limiter covers registration, login and password changes. Controllers validate exact schemas before calling services.

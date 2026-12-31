@@ -43,7 +43,9 @@ export async function request(path, { method = 'GET', body, signal, keepalive = 
       body: JSON.stringify(body),
     })
   } catch {
-    throw Error('Could not reach Rehearsal. Check your connection and try again.')
+    const error = Error('Could not reach Rehearsal. Check your connection and try again.')
+    error.status = 0
+    throw error
   }
   if (response.status === 204 && ['/auth/logout', '/auth/password'].includes(path)) return
   const data = await response.json().catch(() => null)
@@ -54,6 +56,7 @@ export async function request(path, { method = 'GET', body, signal, keepalive = 
     const code = data?.error?.code
     const error = Error(Object.hasOwn(messages, code) ? messages[code] : 'Request failed. Please try again.')
     error.code = code
+    error.status = response.status
     throw error
   }
   return data

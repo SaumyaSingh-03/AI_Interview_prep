@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
+import { LoaderCircle } from 'lucide-react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import AIPreview from './features/ai/AIPreview.jsx'
 import AuthPage from './features/auth/AuthPage.jsx'
@@ -9,6 +10,19 @@ import { Sidebar } from './shared/Navigation.jsx'
 import Landing from './Landing.jsx'
 
 const PracticeApp = lazy(() => import('./features/interviews/PracticeApp.jsx'))
+
+function SessionStatus({ session, compact }) {
+  const { failed, waiting, retry } = session
+  const title = failed ? 'Couldn’t connect to Rehearsal' : waiting ? 'Connecting to Rehearsal…' : 'Checking your session…'
+  return <div role={failed ? 'alert' : 'status'} aria-atomic="true"
+    className={compact ? 'actions muted' : 'grid justify-items-center gap-4 text-center'}>
+    {!failed && <LoaderCircle aria-hidden="true" size={compact ? 18 : 30} className="text-rust motion-safe:animate-spin" />}
+    <p className={compact ? undefined : 'display'}>{title}</p>
+    {!compact && (failed || waiting) && <p className="muted">{failed
+      ? 'Check your connection and try again.' : 'We’ll keep trying automatically for up to 40 seconds.'}</p>}
+    {failed && <button className={compact ? 'action' : 'primary'} onClick={retry}>Retry</button>}
+  </div>
+}
 
 export function Shell() {
   const session = useSession()
@@ -28,7 +42,9 @@ export function Shell() {
   const routes = <Suspense fallback={<p className="workspace" role="status">Loading your workspace…</p>}>
     <Routes>
       <Route path="/" element={<Landing user={user} />} />
-      {(loading || failed) ? <Route path="*" element={null} /> : <>
+      {(loading || failed) ? <Route path="*" element={<main className="grid min-h-[50svh] place-items-center py-8">
+        <SessionStatus session={session} />
+      </main>} /> : <>
         {['/login', '/register'].map(path => <Route key={path} path={path} element={user
           ? <Navigate replace to={user.onboardingComplete ? '/dashboard' : path === '/register' ? '/onboarding' : '/profile'} />
           : <AuthPage key={path} register={path === '/register'} session={session} />} />)}
@@ -48,8 +64,7 @@ export function Shell() {
       ? <Sidebar key={user.id} session={session} focused={pathname.startsWith('/interviews/')}>{page}</Sidebar>
       : <div className="public">
         <header className="top"><Brand /><Theme />
-          {loading ? <span role="status">Checking session…</span> : failed ?
-            <p role="alert">Connection failed. <button className="action" onClick={session.retry}>Retry</button></p> :
+          {loading || failed ? home && <SessionStatus session={session} compact /> :
             user ? <Link className="primary" to="/dashboard">Dashboard</Link> :
               <Link className="secondary" to={pathname === '/login' ? '/register' : '/login'}>{pathname === '/login' ? 'Register' : 'Sign in'}</Link>}
         </header>
